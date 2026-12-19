@@ -172,6 +172,38 @@ main.wrap{padding:0 28px}
 </main>
 
 <style>
+#itemView{padding:22px 28px 8px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-style:italic}
+.ivh{display:flex;gap:18px;align-items:center;padding:10px 0 16px;border-bottom:3px double var(--ink)}
+.ivh .ico{width:72px;height:64px}
+.ivh h2{margin:0;font-size:clamp(30px,4.5vw,44px);line-height:1.05}
+.ivh p{margin:4px 0 0;color:var(--faded);font-style:italic}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-bottom:1px solid var(--rule2)}
+.fig{padding:14px 12px;border-right:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.fig span{display:block;font-family:"IM Fell English SC",serif;color:var(--faded);font-size:15px}
+.fig b{display:block;font-size:26px;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums}
+.fig small{color:var(--faded);font-size:14px}
+.chartbox{padding:16px 0;border-bottom:1px solid var(--rule2)}
+.ranges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ranges .seg{height:40px;flex:0 0 auto}
+.ranges .seg button{padding:0 14px}
+#chinfo{color:var(--faded);font-size:15px;min-height:24px;margin-top:8px}
+#chinfo b{color:var(--ink);font-weight:500}
+#chart{display:block;width:100%;height:300px;margin-top:6px;touch-action:pan-y}
+.lg{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:15px}
+.lg i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.used h3{font-family:"IM Fell English SC",serif;font-weight:400;font-size:24px;margin:18px 0 6px}
+.used .row{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);cursor:default}
+.wiki{margin:18px 0 6px;color:var(--faded)}
+.wiki a{color:var(--ink)}
+a.il{color:inherit;text-decoration:none;border-bottom:1px dotted var(--faded)}
+a.il:hover{border-bottom-style:solid}
+.nm>a.il{border:0;flex:none}
+@media(max-width:700px){#itemView{padding:16px 12px}.used .row{grid-template-columns:minmax(0,1fr) auto}.used .row>.num:nth-child(2),.used .row>.num:nth-child(4){display:none}}
+</style>
+<section id="itemView" hidden></section>
+
+<style>
 footer{color:var(--faded);font-size:15px;padding:32px 28px 40px}
 footer h2{color:var(--ink);font-size:24px;margin:0 0 8px}
 footer ul{margin:0;padding-left:18px;max-width:80ch}
@@ -369,6 +401,7 @@ function mBadge(sp){
 }
 function dur(h){return h<1/60?'under a minute':h<1?Math.round(h*60)+' min':h<48?(h<10?h.toFixed(1):Math.round(h))+' hr':Math.round(h/24)+' days'}
 function spdDet(sp,it){return sp?`<p>Speed: <b>${sp.label}</b>. In the last 24h, ${fmt(sp.l)} sold instantly (what fills your buy offers) and ${fmt(sp.h)} bought instantly (what fills your sell offers). At that pace ${it.limit?'one buy limit of '+fmt(it.limit):'10 of them (buy limit unknown)'} takes about ${dur(sp.hrs)}.</p>`:''}
+function itemA(it,txt){return `<a class="il" href="#item-${it.id}" target="_blank" rel="noopener" title="Open ${esc(it.name)} in a new tab">${txt??esc(it.name)}</a>`}
 function wikiLink(n){return 'https://oldschool.runescape.wiki/w/'+encodeURIComponent(n.replace(/ /g,'_'))}
 
 function render(){
@@ -392,7 +425,7 @@ function render(){
       if(r.sp)tags.unshift(mBadge(r.sp));
       if(r.budCap)tags.push('<span class="tag w">Budget capped</span>');
       else if(r.limited)tags.push(`<span class="tag w">${r.volCap?'Volume capped':'Buy-limit capped'}</span>`);
-      html+=`<div class="row" data-k="${esc(key)}" tabindex="0"><div class="nm">${ico(r.outs[0].it)}<div><b>${esc(r.name)}</b><span class="rec">${r.ins.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('+')} → ${r.outs.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('')}</span>${tags.join('')}</div></div><span class="num c2">${gp(r.cost)}</span><span class="num c3 ${cls(r.each)}">${gp(r.each)}</span><span class="num c4 big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num c5"><span class="xp"><b>${r.xp?fmt(r.xphr):'–'}</b><small>${fmt(r.rate)} actions/hr</small></span></span>`;
+      html+=`<div class="row" data-k="${esc(key)}" tabindex="0"><div class="nm">${itemA(r.outs[0].it,ico(r.outs[0].it))}<div><b>${esc(r.name)}</b><span class="rec">${r.ins.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('+')} → ${r.outs.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('')}</span>${tags.join('')}</div></div><span class="num c2">${gp(r.cost)}</span><span class="num c3 ${cls(r.each)}">${gp(r.each)}</span><span class="num c4 big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num c5"><span class="xp"><b>${r.xp?fmt(r.xphr):'–'}</b><small>${fmt(r.rate)} actions/hr</small></span></span>`;
       if(S.open===key)html+=detMethod(r);
       html+='</div>';
     }
@@ -403,8 +436,8 @@ function render(){
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy at</span><span class="num c3">Profit each</span><span class="num c4">Profit/hr</span><span class="num c5">Magic XP/hr</span></div>`;
     for(const r of rows){
       const key='a:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.budCap?'<span class="tag w">Budget capped</span>':r.limited?`<span class="tag w">${r.volCap?'Volume capped':'Buy-limit capped'}</span>`:''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5"><span class="xp"><b>${fmt(ALCH_XP*r.rate)}</b><small>${fmt(r.rate)} casts/hr</small></span></span>`;
-      if(S.open===key)html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th></tr><tr><td>${ico(r.it,1)}Bought ${esc(r.it.name)} (${S.mode==='instant'?'instant buy':'buy offer'})</td><td class="dr">${fmt(r.p)}</td><td></td></tr><tr><td>${ico(item(NAT),1)}Nature rune</td><td class="dr">${fmt(r.natP)}</td><td></td></tr><tr><td>High alchemy coins</td><td></td><td class="cr">${fmt(r.it.highalch)}</td></tr><tr class="bal"><td>Balance per cast</td><td></td><td class="cr">${fmt(r.each)}</td></tr></table>${spdDet(r.sp,r.it)}<p><a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${itemA(r.it)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.budCap?'<span class="tag w">Budget capped</span>':r.limited?`<span class="tag w">${r.volCap?'Volume capped':'Buy-limit capped'}</span>`:''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5"><span class="xp"><b>${fmt(ALCH_XP*r.rate)}</b><small>${fmt(r.rate)} casts/hr</small></span></span>`;
+      if(S.open===key)html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th></tr><tr><td>${ico(r.it,1)}Bought ${esc(r.it.name)} (${S.mode==='instant'?'instant buy':'buy offer'})</td><td class="dr">${fmt(r.p)}</td><td></td></tr><tr><td>${ico(item(NAT),1)}Nature rune</td><td class="dr">${fmt(r.natP)}</td><td></td></tr><tr><td>High alchemy coins</td><td></td><td class="cr">${fmt(r.it.highalch)}</td></tr><tr class="bal"><td>Balance per cast</td><td></td><td class="cr">${fmt(r.each)}</td></tr></table>${spdDet(r.sp,r.it)}</div>`;
       html+='</div>';
     }
   }else{
@@ -413,8 +446,8 @@ function render(){
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy / sell</span><span class="num c3">Margin</span><span class="num c4">Potential / 4h</span><span class="num c5">ROI</span></div>`;
     for(const r of rows){
       const key='f:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Limit ${fmt(r.it.limit)}</span>${r.budCap?`<span class="tag w">Budget: ${fmt(r.qty)} at a time</span>`:''}</div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
-      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th><th>Last trade</th></tr><tr><td>${ico(r.it,1)}Bought at the low</td><td class="dr">${fmt(r.buy)}</td><td></td><td>${ago(p.lowTime)}</td></tr><tr><td>Sold at the high</td><td></td><td class="cr">${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax on sale</td><td class="dr">${fmt(r.t)}</td><td></td><td></td></tr><tr class="bal"><td>Balance per item</td><td></td><td class="cr">${fmt(r.m)}</td><td></td></tr></table>${spdDet(r.sp,r.it)}<p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${itemA(r.it)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Limit ${fmt(r.it.limit)}</span>${r.budCap?`<span class="tag w">Budget: ${fmt(r.qty)} at a time</span>`:''}</div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
+      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th><th>Last trade</th></tr><tr><td>${ico(r.it,1)}Bought at the low</td><td class="dr">${fmt(r.buy)}</td><td></td><td>${ago(p.lowTime)}</td></tr><tr><td>Sold at the high</td><td></td><td class="cr">${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax on sale</td><td class="dr">${fmt(r.t)}</td><td></td><td></td></tr><tr class="bal"><td>Balance per item</td><td></td><td class="cr">${fmt(r.m)}</td><td></td></tr></table>${spdDet(r.sp,r.it)}<p>Margins move fast. Check the live offer price in-game before committing big money.</p></div>`}
       html+='</div>';
     }
   }
@@ -424,7 +457,7 @@ function render(){
 
 function detMethod(r){
   // Ledger entry: purchases and tax as debits, sales as credits, balance = profit per action
-  const nm=x=>`${ico(x.it,1)}${x.q>1?x.q+' × ':''}<a href="${wikiLink(x.it.name)}">${esc(x.it.name)}</a>`;
+  const nm=x=>`${ico(x.it,1)}${x.q>1?x.q+' × ':''}${itemA(x.it)}`;
   const ex=x=>`<td>${fmt(x.p)}${x.q>1?' ea':''}</td><td>${fmt(x.it.limit)}</td><td>${fmt(S.vol[x.it.id])}</td>`;
   let h=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th><th>Price</th><th>Limit/4h</th><th>Vol/hr</th></tr>`;
   h+=r.ins.map(x=>`<tr><td>Bought ${nm(x)}</td><td class="dr">${fmt(x.p*x.q)}</td><td></td>${ex(x)}</tr>`).join('');
@@ -457,12 +490,85 @@ async function loadVol(){
 }
 function setLive(ok,msg){$('dot').className=ok?'ok':'bad';$('liveTxt').textContent=msg}
 let lastVol=0;
+// ===== Item page (opened as #item-<id>, usually in a new tab) =====
+const RANGES={'1D':['5m',288],'1W':['1h',168],'1M':['6h',120],'1Y':['24h',365]};
+S.range=store.get('range','1W');S.ts={};
+function route(){
+  const m=location.hash.match(/^#item-(\d+)$/);S.itemId=m?+m[1]:null;
+  document.querySelector('.bar').hidden=!!m;document.querySelector('main').hidden=!!m;$('itemView').hidden=!m;
+  if(m){scrollTo(0,0);renderItem();loadSeries()}else{document.title='GE Profit Finder';render()}
+}
+addEventListener('hashchange',route);
+async function loadSeries(){
+  const id=S.itemId;if(id==null)return;const [step]=RANGES[S.range],key=id+':'+step;
+  if(!(key in S.ts)){try{const d=await getJSON(API+'/timeseries?timestep='+step+'&id='+id);S.ts[key]=d.data||[]}catch{S.ts[key]=null}}
+  if(S.itemId===id)drawChart();
+}
+function renderItem(){
+  const V=$('itemView'),id=S.itemId;
+  if(!Object.keys(S.items).length){V.innerHTML='<div class="empty">Fetching item…</div>';return}
+  const it=S.items[id];if(!it){V.innerHTML='<a class="back" href="#">← All money-makers</a><div class="empty">No tradeable item with that id.</div>';return}
+  document.title=it.name+' · GE Profit Finder';
+  const p=S.latest[id]||{},t=p.high?tax(p.high,id):0,m=p.high&&p.low?p.high-t-p.low:null,sp=speed(it,'both');
+  const nat=item(NAT),natP=nat?buyP(nat.id):null,bp=buyP(id),ap=it.highalch&&bp!=null&&natP!=null?it.highalch-bp-natP:null;
+  const used=M.map(evalMethod).filter(r=>!r.missing&&!r.noPrice&&[...r.ins,...r.outs].some(x=>x.it.id===id)).sort((a,b)=>b.hr-a.hr);
+  const fig=(k,v,sm,c='')=>`<div class="fig"><span>${k}</span><b class="${c}">${v}</b><small>${sm}</small></div>`;
+  V.innerHTML=`<a class="back" href="#">← All money-makers</a>
+  <div class="ivh">${ico(it)}<div><h2>${esc(it.name)}</h2><p>${esc(it.examine||'')}</p><span class="tag">${it.members?'Members':'Free-to-play'}</span>${spdBadge(sp,it)}</div></div>
+  <div class="figs">
+   ${fig('Buy at (low)',p.low?gp(p.low):'–',p.lowTime?'last traded '+ago(p.lowTime):'no recent trade')}
+   ${fig('Sell at (high)',p.high?gp(p.high):'–',p.highTime?'last traded '+ago(p.highTime):'no recent trade')}
+   ${fig('Margin after tax',m!=null?gp(m):'–',m!=null&&p.low?`${(m/p.low*100).toFixed(1)}% ROI · tax ${fmt(t)}`:'',m>0?'up':m<0?'down':'')}
+   ${fig('Buy limit',it.limit?fmt(it.limit):'Unknown','per 4 hours')}
+   ${fig('Traded in 24h',sp?fmt(sp.day):'–',sp?`${fmt(sp.l)} sold · ${fmt(sp.h)} bought`:'')}
+   ${fig('High alch',it.highalch?gp(it.highalch):'–',ap!=null?`${ap>=0?'+':''}${fmt(ap)} gp per cast after rune`:'',ap>0?'up':'')}
+  </div>
+  <div class="chartbox"><div class="ranges"><div class="seg" role="group" aria-label="Chart range">${Object.keys(RANGES).map(k=>`<button type="button" data-r="${k}" aria-pressed="${k===S.range}">${k}</button>`).join('')}</div>
+   <div><span class="lg"><i style="background:var(--margin)"></i>Sell (high)</span><span class="lg"><i style="background:var(--profit)"></i>Buy (low)</span></div></div>
+   <div id="chinfo">Loading price history…</div><svg id="chart" role="img" aria-label="Price history chart"></svg></div>
+  <div class="used"><h3>Money-making methods with this item</h3>${used.length?`<div class="row head"><span>Method</span><span class="num">Role</span><span class="num">Profit/hr</span><span class="num">Profit each</span></div>`+used.map(r=>`<div class="row"><div class="nm">${ico(r.outs[0].it)}<div><b>${esc(r.name)}</b>${r.sk?`<span class="tag">${cap(r.sk)} ${r.m.l}</span>`:''}</div></div><span class="num">${r.ins.some(x=>x.it.id===id)?'Ingredient':'Product'}</span><span class="num big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num ${cls(r.each)}">${gp(r.each)}</span></div>`).join(''):'<p class="empty">This item isn\'t part of any skilling method on the site yet.</p>'}</div>
+  <p class="wiki">More about this item: <a href="${wikiLink(it.name)}" target="_blank" rel="noopener">OSRS Wiki page</a></p>`;
+  V.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.range=b.dataset.r;store.set('range',S.range);V.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('chinfo').textContent='Loading price history…';loadSeries()});
+  drawChart();
+}
+function drawChart(){
+  const svg=$('chart'),info=$('chinfo');if(!svg)return;
+  const [step,n]=RANGES[S.range],raw=S.ts[S.itemId+':'+step];
+  if(raw===undefined)return;
+  if(raw===null){info.textContent='Couldn\'t load price history.';svg.innerHTML='';return}
+  const d=raw.slice(-n);
+  const vals=d.flatMap(x=>[x.avgHighPrice,x.avgLowPrice]).filter(v=>v!=null);
+  if(!vals.length){info.textContent='No trades in this period.';svg.innerHTML='';return}
+  const W=svg.clientWidth||600,H=300,pl=8,pr=8,pt=14,vb=58,ph=H-pt-vb-24;
+  let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo*=.98;hi*=1.02}
+  const vmax=Math.max(1,...d.map(x=>(x.highPriceVolume||0)+(x.lowPriceVolume||0)));
+  const X=i=>pl+(d.length<2?0:i*(W-pl-pr)/(d.length-1)),Y=v=>pt+(hi-v)/(hi-lo)*ph;
+  const path=k=>{let s='',pen=false;d.forEach((x,i)=>{const v=x[k];if(v==null){pen=false;return}s+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});return s};
+  const bw=Math.max(1,(W-pl-pr)/d.length-1),vy=H-24;
+  const bars=d.map((x,i)=>{const v=(x.highPriceVolume||0)+(x.lowPriceVolume||0),h=v/vmax*(vb-8);return `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(vy-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="var(--faded)" opacity=".35"/>`}).join('');
+  const dt=ts=>{const t=new Date(ts*1000);return step==='5m'?t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString([], {day:'numeric',month:'short'})};
+  const grid=[hi,(hi+lo)/2,lo].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule2)"/><text x="${pl+2}" y="${Y(v)-4}" font-size="12" fill="var(--faded)">${fmt(v)}</text>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`${grid}${bars}<path d="${path('avgHighPrice')}" fill="none" stroke="var(--margin)" stroke-width="2"/><path d="${path('avgLowPrice')}" fill="none" stroke="var(--profit)" stroke-width="2"/>
+   <text x="${pl}" y="${H-6}" font-size="12" fill="var(--faded)">${dt(d[0].timestamp)}</text><text x="${W-pr}" y="${H-6}" font-size="12" fill="var(--faded)" text-anchor="end">${dt(d[d.length-1].timestamp)}</text>
+   <text x="${W-pr}" y="${vy-vb+16}" font-size="12" fill="var(--faded)" text-anchor="end">volume</text>
+   <line id="hl" y1="${pt}" y2="${vy}" stroke="var(--ink)" stroke-dasharray="3 3" opacity="0"/>`;
+  const hl=svg.querySelector('#hl');
+  const show=(i,line)=>{const x=d[i],full=new Date(x.timestamp*1000).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+    info.innerHTML=`${full} · sell <b>${x.avgHighPrice!=null?fmt(x.avgHighPrice):'–'}</b> · buy <b>${x.avgLowPrice!=null?fmt(x.avgLowPrice):'–'}</b> · volume <b>${fmt((x.highPriceVolume||0)+(x.lowPriceVolume||0))}</b>`;
+    hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hl.setAttribute('opacity',line?.6:0)};
+  show(d.length-1,false);
+  svg.onpointermove=e=>{const r=svg.getBoundingClientRect(),i=Math.round((e.clientX-r.left-pl)/(r.width-pl-pr)*(d.length-1));show(Math.max(0,Math.min(d.length-1,i)),true)};
+  svg.onpointerleave=()=>show(d.length-1,false);
+}
+if(self.ResizeObserver){const chartRO=new ResizeObserver(()=>{if(S.itemId!=null)drawChart()});chartRO.observe(document.body)}
+
 async function tick(){
   try{
     if(!Object.keys(S.items).length)await loadMapping();
     await loadLatest();
     if(Date.now()-lastVol>300000){await loadVol();lastVol=Date.now()}
-    render();
+    if(S.itemId!=null)renderItem();else render();
   }catch(e){setLive(false,'Price feed unreachable. Retrying…');if(!S.updated)$('list').innerHTML='<div class="empty">Couldn\'t reach prices.runescape.wiki. Check your connection; it retries every minute.</div>'}
 }
 setInterval(()=>{if(S.updated){const s=Math.round((Date.now()-S.updated)/1000);setLive(s<180,`Live prices · updated ${s}s ago`)}},1000);
@@ -510,10 +616,10 @@ function setBudget(){const v=$('budget').value;S.budget=parseGp(v);$('budget').s
 $('budget').addEventListener('input',setBudget);
 $('budget').value=store.get('budget','');S.budget=parseGp($('budget').value);
 for(const t of ['methods','alch','flips'])$('t-'+t).onclick=()=>{S.tab=t;S.open=null;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='t-'+t));$('skill').disabled=t!=='methods';$('canDo').disabled=t!=='methods';render()};
-$('list').addEventListener('click',e=>{const sb=e.target.closest('.srt');if(sb){S.sort=sb.dataset.s;store.set('sort',S.sort);render();return}if(e.target.closest('.det'))return;const r=e.target.closest('.row[data-k]');if(!r)return;S.open=S.open===r.dataset.k?null:r.dataset.k;render()});
+$('list').addEventListener('click',e=>{const sb=e.target.closest('.srt');if(sb){S.sort=sb.dataset.s;store.set('sort',S.sort);render();return}if(e.target.closest('.det')||e.target.closest('a'))return;const r=e.target.closest('.row[data-k]');if(!r)return;S.open=S.open===r.dataset.k?null:r.dataset.k;render()});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row[data-k]')){S.open=S.open===e.target.dataset.k?null:e.target.dataset.k;render()}});
 if(S.rsn){$('rsn').value=S.rsn;if(S.levels){$('pmsg').textContent=`Showing saved stats for ${S.rsn}. Press Load stats to refresh.`;$('canDo').checked=true}}
-setMode(S.mode);showChips();
+setMode(S.mode);showChips();route();
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':!!self.matchMedia?.('(prefers-color-scheme: dark)').matches};
 const syncTheme=()=>$('theme').setAttribute('aria-checked',isDark());
 $('theme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('theme',t);syncTheme()};
