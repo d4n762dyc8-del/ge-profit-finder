@@ -64,6 +64,8 @@ input[type=text],input[type=search],select,.btn,.seg{height:46px}
 .btn:disabled{opacity:.6;cursor:wait}
 #pmsg{font-size:15px;color:var(--faded);margin:8px 0 0;font-style:italic}
 #chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-family:Caveat,cursive;font-size:21px;line-height:1.3}
+.chip{display:inline-flex;align-items:center;gap:5px}
+.chip img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #00000040)}
 .chip b{color:var(--margin);font-weight:700}
 .ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start}
 .tgs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 8px}
@@ -456,7 +458,7 @@ const SK=['attack','defence','strength','hitpoints','ranged','prayer','magic','c
 const SHOW=['herblore','fletching','crafting','cooking','smithing','magic'];
 function showChips(){
   if(!S.levels){$('chips').innerHTML='';return}
-  $('chips').innerHTML=SHOW.map(s=>`<span class="chip">${cap(s)} <b>${S.levels[s]||1}</b></span>`).join('');
+  $('chips').innerHTML=SHOW.map(s=>`<span class="chip" title="${cap(s)}"><img src="https://oldschool.runescape.wiki/images/${cap(s)}_icon.png" alt="" onerror="this.remove()">${cap(s)} <b>${S.levels[s]||1}</b></span>`).join('');
 }
 async function loadPlayer(name){
   name=name.trim();if(!name)return;
