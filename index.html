@@ -371,13 +371,19 @@ async function loadPlayer(name){
   const btn=$('pbtn');btn.disabled=true;$('pmsg').textContent='Looking up '+name+'…';
   const u=WOM+encodeURIComponent(name);
   try{
-    let p;
-    try{p=await getJSON(u)}
-    catch(e){if(e.status!==404)throw e;$('pmsg').textContent='First lookup for '+name+'. Fetching from the hiscores…';p=await getJSON(u,{method:'POST'})}
+    let p,fresh=true;
+    $('pmsg').textContent='Fetching '+name+'\'s latest stats from the hiscores…';
+    try{p=await getJSON(u,{method:'POST'})}
+    catch(e){
+      // Updated in the last minute, rate-limited, or hiscores down: use the last saved snapshot
+      if(e.status===404)throw e;
+      fresh=false;p=await getJSON(u);
+    }
     const sk=p?.latestSnapshot?.data?.skills;if(!sk)throw new Error('no stats');
     const lv={};for(const s of SK)lv[s]=sk[s]?.level>0?sk[s].level:1;
     S.levels=lv;S.rsn=p.displayName||name;store.set('levels',lv);store.set('rsn',S.rsn);
-    $('pmsg').textContent=`Showing stats for ${S.rsn}. Methods you can't do yet are tagged in red.`;
+    const at=p.latestSnapshot.createdAt?new Date(p.latestSnapshot.createdAt):null;
+    $('pmsg').textContent=`Showing ${fresh?'latest':'saved'} stats for ${S.rsn}${at?' (as of '+at.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+')':''}. Methods you can't do yet are tagged in red.`;
     $('canDo').checked=true;showChips();render();
   }catch(e){
     $('pmsg').textContent=e.status===404||e.status===400?`Couldn't find "${name}" on the hiscores. Check the spelling, or the account may be unranked.`:e.status===429?'Too many lookups. Wait a minute and try again.':'Couldn\'t load stats right now. Try again shortly.';
