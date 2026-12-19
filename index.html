@@ -70,6 +70,7 @@ label.tg input{width:20px;height:20px;accent-color:var(--gold)}
     <select id="skill" aria-label="Skill filter"><option value="">All skills</option></select>
     <label class="tg"><input type="checkbox" id="canDo"> Only what I can do</label>
     <label class="tg"><input type="checkbox" id="mem" checked> Members</label>
+    <label class="tg"><input type="checkbox" id="slow"> Hide slow movers</label>
   </div>
 </div></section>
 
@@ -95,6 +96,10 @@ label.tg input{width:20px;height:20px;accent-color:var(--gold)}
 .big{font-size:18px;font-weight:600}
 .up{color:var(--up)}.down{color:var(--down)}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:2px 4px 0 0;color:var(--mute)}
+.spd{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:4px;padding:1px 7px 1px 5px;margin:2px 4px 0 0;font-weight:600;border:1px solid currentColor}
+.spd i{display:inline-flex;gap:2px}.spd i b{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.25}.spd i b.on{opacity:1}
+.spd.s4{color:var(--up)}.spd.s3{color:#9bd35f}.spd.s2{color:var(--warn)}.spd.s1{color:var(--down)}
+.spd small{font-weight:400;opacity:.85}
 .tag.no{border-color:var(--down);color:var(--down)}.tag.w{border-color:var(--warn);color:var(--warn)}
 .det{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;cursor:default;font-size:14px}
 .det table{width:100%;border-collapse:collapse}
@@ -277,6 +282,21 @@ function filters(name,members,sk){
 }
 
 function ico(it,small){return it&&it.icon?`<img class="ico${small?' s':''}" src="https://oldschool.runescape.wiki/images/${encodeURIComponent(it.icon.replace(/ /g,'_'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:''}
+// How long one buy limit takes to trade at the 24h pace. side: 'both' = slower of buy and sell side
+function speed(it,side){
+  const d=S.v24&&S.v24[it.id];if(!d)return null;
+  const day=side==='both'?Math.min(d.h,d.l)*2:d.h+d.l;
+  const lim=it.limit||1, hrs=day>0?lim/(day/24):Infinity;
+  const lv=hrs<=1?4:hrs<=4?3:hrs<=24?2:1;
+  return {lv,hrs,day,h:d.h,l:d.l,label:['','Very slow','Slow','Steady','Fast'][lv]};
+}
+function spdBadge(sp,it){
+  if(!sp)return '';
+  const t=sp.hrs===Infinity?'no trades in 24h':`one buy limit (${fmt(it.limit)}) trades in about ${dur(sp.hrs)}`;
+  return `<span class="spd s${sp.lv}" title="${esc(fmt(sp.day)+' traded in 24h; '+t)}"><i>${[1,2,3,4].map(n=>`<b class="${n<=sp.lv?'on':''}"></b>`).join('')}</i>${sp.label} <small>${fmt(sp.day)}/day</small></span>`;
+}
+function dur(h){return h<1/60?'under a minute':h<1?Math.round(h*60)+' min':h<48?(h<10?h.toFixed(1):Math.round(h))+' hr':Math.round(h/24)+' days'}
+function spdDet(sp,it){return sp?`<p>Speed: <b>${sp.label}</b>. In the last 24h, ${fmt(sp.l)} sold instantly (what fills your buy offers) and ${fmt(sp.h)} bought instantly (what fills your sell offers). At that pace one buy limit of ${fmt(it.limit)} takes about ${dur(sp.hrs)}.</p>`:''}
 function wikiLink(n){return 'https://oldschool.runescape.wiki/w/'+encodeURIComponent(n.replace(/ /g,'_'))}
 
 function render(){
@@ -303,24 +323,24 @@ function render(){
       html+='</div>';
     }
   }else if(S.tab==='alch'){
-    rows=alchRows().filter(r=>filters(r.it.name,r.members)).slice(0,60);
+    rows=alchRows().map(r=>(r.sp=speed(r.it,'all'),r)).filter(r=>filters(r.it.name,r.members)&&!($('slow').checked&&r.sp&&r.sp.lv<3)).slice(0,60);
     const mlv=S.levels?S.levels.magic||1:null;
     sum.innerHTML=`<span>Needs <b>55 Magic</b>${mlv!=null?` · you have <b class="${mlv>=55?'up':'down'}">${mlv}</b>`:''}</span><span>Nature rune: <b>${gp(buyP(item(NAT)?.id))}</b></span><span>Fire runes from a staff · 1,200 casts/hr, capped by buy limit</span>`;
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy at</span><span class="num c3">Profit each</span><span class="num c4">Profit/hr</span><span class="num c5">Casts/hr</span></div>`;
     for(const r of rows){
       const key='a:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b><span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.limited?'<span class="tag w">Buy-limit capped</span>':''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
-      if(S.open===key)html+=`<div class="det"><table><tr><th></th><th>gp</th></tr><tr><td>High alch value</td><td>${fmt(r.it.highalch)}</td></tr><tr><td>Item (${S.mode==='instant'?'instant buy':'buy offer'})</td><td>−${fmt(r.p)}</td></tr><tr><td>Nature rune</td><td>−${fmt(r.natP)}</td></tr><tr><td><b>Profit per cast</b></td><td class="up"><b>${fmt(r.each)}</b></td></tr></table><p>Traded in the last hour: ${fmt(r.v)} · <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.limited?'<span class="tag w">Buy-limit capped</span>':''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
+      if(S.open===key)html+=`<div class="det"><table><tr><th></th><th>gp</th></tr><tr><td>High alch value</td><td>${fmt(r.it.highalch)}</td></tr><tr><td>Item (${S.mode==='instant'?'instant buy':'buy offer'})</td><td>−${fmt(r.p)}</td></tr><tr><td>Nature rune</td><td>−${fmt(r.natP)}</td></tr><tr><td><b>Profit per cast</b></td><td class="up"><b>${fmt(r.each)}</b></td></tr></table>${spdDet(r.sp,r.it)}<p><a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
       html+='</div>';
     }
   }else{
-    rows=flipRows().filter(r=>filters(r.it.name,r.members)).slice(0,60);
-    sum.innerHTML=`<span>Buy at the low, sell at the high, after 2% tax</span><span>Only items traded in the last hour</span><span>Potential = margin × min(buy limit, hourly volume)</span>`;
+    rows=flipRows().map(r=>(r.sp=speed(r.it,'both'),r)).filter(r=>filters(r.it.name,r.members)&&!($('slow').checked&&r.sp&&r.sp.lv<3)).slice(0,60);
+    sum.innerHTML=`<span>Buy at the low, sell at the high, after 2% tax</span><span>Speed: how long one buy limit takes to fill at the last 24h's pace</span><span>Potential = margin × min(buy limit, hourly volume)</span>`;
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy / sell</span><span class="num c3">Margin</span><span class="num c4">Potential / 4h</span><span class="num c5">ROI</span></div>`;
     for(const r of rows){
       const key='f:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b><span class="tag">Limit ${fmt(r.it.limit)}</span><span class="tag">Vol/hr ${fmt(r.v)}</span></div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
-      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th></th><th>gp</th><th>Last trade</th></tr><tr><td>Sell at (high)</td><td>${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax</td><td>−${fmt(r.t)}</td><td></td></tr><tr><td>Buy at (low)</td><td>−${fmt(r.buy)}</td><td>${ago(p.lowTime)}</td></tr><tr><td><b>Margin</b></td><td class="up"><b>${fmt(r.m)}</b></td><td></td></tr></table><p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Limit ${fmt(r.it.limit)}</span></div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
+      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th></th><th>gp</th><th>Last trade</th></tr><tr><td>Sell at (high)</td><td>${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax</td><td>−${fmt(r.t)}</td><td></td></tr><tr><td>Buy at (low)</td><td>−${fmt(r.buy)}</td><td>${ago(p.lowTime)}</td></tr><tr><td><b>Margin</b></td><td class="up"><b>${fmt(r.m)}</b></td><td></td></tr></table>${spdDet(r.sp,r.it)}<p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
       html+='</div>';
     }
   }
@@ -352,6 +372,9 @@ async function loadVol(){
   const d=await getJSON(API+'/1h');const v={};
   for(const id in d.data){const x=d.data[id];v[id]=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}
   S.vol=v;
+  const d2=await getJSON(API+'/24h');const w={};
+  for(const id in d2.data){const x=d2.data[id];w[id]={h:x.highPriceVolume||0,l:x.lowPriceVolume||0}}
+  S.v24=w;
 }
 function setLive(ok,msg){$('dot').className=ok?'ok':'bad';$('liveTxt').textContent=msg}
 let lastVol=0;
@@ -403,7 +426,7 @@ $('skill').insertAdjacentHTML('beforeend',SKS.map(s=>`<option value="${s}">${cap
 $('pform').addEventListener('submit',e=>{e.preventDefault();loadPlayer($('rsn').value)});
 function setMode(m){S.mode=m;store.set('mode',m);$('mPatient').setAttribute('aria-pressed',m==='patient');$('mInstant').setAttribute('aria-pressed',m==='instant');render()}
 $('mPatient').onclick=()=>setMode('patient');$('mInstant').onclick=()=>setMode('instant');
-for(const id of ['q','skill','canDo','mem'])$(id).addEventListener('input',render);
+for(const id of ['q','skill','canDo','mem','slow'])$(id).addEventListener('input',render);
 for(const t of ['methods','alch','flips'])$('t-'+t).onclick=()=>{S.tab=t;S.open=null;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='t-'+t));$('skill').disabled=t!=='methods';$('canDo').disabled=t!=='methods';render()};
 $('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const r=e.target.closest('.row[data-k]');if(!r)return;S.open=S.open===r.dataset.k?null:r.dataset.k;render()});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row[data-k]')){S.open=S.open===e.target.dataset.k?null:e.target.dataset.k;render()}});
