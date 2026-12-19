@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&family=Spectral:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--desk:#3a2414;--paper:#f3e7cc;--paper2:#ead9b5;--ink:#2a1c0f;--faded:#6d5536;--rule:#5b7aa833;--rule2:#5b7aa866;--margin:#b8392b;--profit:#2c6a27;--loss:#b8392b;--warn:#a45f12;--seal:#8c1f1c;--sealink:#f7ecd4}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--desk:#0d0906;--paper:#221a11;--paper2:#2d2317;--ink:#ecdfc3;--faded:#b19b78;--rule:#a9c0ff17;--rule2:#a9c0ff30;--margin:#d4594b;--profit:#93d17c;--loss:#ef7b6b;--warn:#e3a85c;--seal:#a8342b;--sealink:#fbefd6}}
+:root[data-theme=dark]{color-scheme:dark;--desk:#0d0906;--paper:#221a11;--paper2:#2d2317;--ink:#ecdfc3;--faded:#b19b78;--rule:#a9c0ff17;--rule2:#a9c0ff30;--margin:#d4594b;--profit:#93d17c;--loss:#ef7b6b;--warn:#e3a85c;--seal:#a8342b;--sealink:#fbefd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--desk:#0d0906;--paper:#221a11;--paper2:#2d2317;--ink:#ecdfc3;--faded:#b19b78;--rule:#a9c0ff17;--rule2:#a9c0ff30;--margin:#d4594b;--profit:#93d17c;--loss:#ef7b6b;--warn:#e3a85c;--seal:#a8342b;--sealink:#fbefd6}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:17px/1.5 Spectral,Georgia,serif;overflow-x:clip;background:var(--desk) radial-gradient(circle at 20% 0,#ffffff12,transparent 60%) fixed}
 h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400}
@@ -22,6 +23,7 @@ button,input,select{font:inherit;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:700px){.page{margin:0;border-radius:0}}
 </style>
+<script>try{const t=localStorage.getItem('gepf_theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch{}</script>
 </head>
 <body>
 <div class="page">
@@ -31,13 +33,22 @@ header{padding:28px 0 18px;border-bottom:3px double var(--ink)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-inline:28px}
 header h1{margin:0;font-size:clamp(36px,5.5vw,52px);line-height:1.05;letter-spacing:.01em}
 header p{margin:6px 0 0;color:var(--faded);font-style:italic;max-width:62ch}
-#live{display:flex;align-items:center;gap:8px;font-family:Caveat,cursive;font-size:21px;color:var(--faded)}
+#live{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--faded)}
+.hr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.theme{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--faded);cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+.theme .tr{position:relative;width:54px;height:30px;border-radius:999px;background:var(--paper2);border:2px solid var(--ink);flex:none}
+.theme .tr::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.theme[aria-checked=true] .tr::after{transform:translateX(24px)}
+.theme svg{width:18px;height:18px;fill:currentColor}
 #dot{width:11px;height:11px;border-radius:50%;background:var(--faded);flex:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3px currentColor}
 #dot.ok{background:var(--profit);color:var(--profit)}#dot.bad{background:var(--loss);color:var(--loss)}
 </style>
 <header><div class="wrap">
   <div><h1>GE Profit Finder</h1><p>A merchant's ledger for the Grand Exchange: live prices, the 2% sale tax and buy limits, worked out into what pays for your account right now.</p></div>
-  <div id="live"><span id="dot"></span><span id="liveTxt">Fetching prices…</span></div>
+  <div class="hr">
+    <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg><span class="tr"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <div id="live"><span id="dot"></span><span id="liveTxt">Fetching prices…</span></div>
+  </div>
 </div></header>
 
 <style>
@@ -110,7 +121,8 @@ main.wrap{padding:0 28px}
 .spd{display:inline-flex;align-items:center;gap:6px;font-family:"IM Fell English SC",serif;font-size:14px;border:2px solid currentColor;border-radius:4px;padding:0 7px 0 5px;margin:4px 10px 0 0;opacity:.9}
 .spd i{display:inline-flex;gap:2px}.spd i b{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.22}.spd i b.on{opacity:1}
 .spd.s4{color:var(--profit)}.spd.s3{color:#5c8a2a}.spd.s2{color:var(--warn)}.spd.s1{color:var(--loss)}
-@media (prefers-color-scheme:dark){.spd.s3{color:#c3d77a}}
+:root[data-theme=dark] .spd.s3{color:#c3d77a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .spd.s3{color:#c3d77a}}
 .spd small{font-family:Spectral,serif;font-size:12px;opacity:.85}
 .det{grid-column:1/-1;margin:0 12px 14px;padding:12px 16px!important;background:var(--paper2);border-left:3px solid var(--margin);cursor:default;font-size:15px}
 .det table{width:100%;border-collapse:collapse}
@@ -464,6 +476,10 @@ $('list').addEventListener('click',e=>{if(e.target.closest('.det'))return;const 
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row[data-k]')){S.open=S.open===e.target.dataset.k?null:e.target.dataset.k;render()}});
 if(S.rsn){$('rsn').value=S.rsn;if(S.levels){$('pmsg').textContent=`Showing saved stats for ${S.rsn}. Press Load stats to refresh.`;$('canDo').checked=true}}
 setMode(S.mode);showChips();
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':!!self.matchMedia?.('(prefers-color-scheme: dark)').matches};
+const syncTheme=()=>$('theme').setAttribute('aria-checked',isDark());
+$('theme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('theme',t);syncTheme()};
+self.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change',syncTheme);syncTheme();
 }
 </script>
 </body>
