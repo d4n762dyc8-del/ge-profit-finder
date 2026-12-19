@@ -193,7 +193,7 @@ const M=[
  {s:'cooking',l:80,i:[['Raw shark',1]],o:[['Shark',1]],r:1300},
  {s:'cooking',l:84,i:[['Raw anglerfish',1]],o:[['Anglerfish',1]],r:1300},
  // Smithing
- {s:'smithing',l:35,i:[['Steel bar',1]],o:[['Cannonball',4]],r:1200,x:'Needs Dwarf Cannon. A double mould roughly doubles the rate'},
+ {s:'smithing',l:35,i:[['Steel bar',1]],o:[['Steel cannonball',4]],r:1200,x:'Needs Dwarf Cannon. A double mould roughly doubles the rate'},
  // No skill
  {s:'',l:1,i:[['Green dragonhide',1]],o:[['Green dragon leather',1]],r:1800,f:20,n:'Tan green dragonhide',x:'Tanner charges 20 gp per hide'},
  {s:'',l:1,i:[['Black dragonhide',1]],o:[['Black dragon leather',1]],r:1800,f:20,n:'Tan black dragonhide',x:'Tanner charges 20 gp per hide'},
@@ -240,10 +240,10 @@ function alchRows(){
   const nat=item(NAT),natP=nat?buyP(nat.id):null;if(natP==null)return [];
   const rows=[];
   for(const id in S.items){
-    const it=S.items[id];if(!it.highalch||!S.latest[id])continue;
+    const it=S.items[id];if(!it.highalch||!it.limit||!S.latest[id])continue;
     const p=buyP(id);if(!p)continue;
     const each=it.highalch-p-natP;if(each<=0)continue;
-    const capR=it.limit?it.limit/4:Infinity, rate=Math.min(1200,capR);
+    const capR=it.limit/4, rate=Math.min(1200,capR);
     const v=S.vol[id]??0;if(v<20)continue;
     rows.push({it,p,each,rate,hr:each*rate,limited:capR<1200,natP,v,members:it.members});
   }
