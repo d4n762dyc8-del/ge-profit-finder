@@ -82,10 +82,10 @@ label.tg input{width:20px;height:20px;accent-color:var(--seal)}
 
 <style>
 main.wrap{padding:0 28px}
-.tabs{display:flex;gap:6px;padding-top:22px;overflow-x:auto;border-bottom:3px double var(--ink)}
-.tabs button{border:1px solid #0000002a;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 20px 6px;min-height:44px;cursor:pointer;font-family:"IM Fell English SC",serif;font-size:20px;color:#2a1c0f;flex:none;filter:saturate(.8) brightness(.92);transform:translateY(3px)}
+.tabs{display:flex;align-items:flex-end;gap:6px;padding-top:22px;overflow:auto hidden;border-bottom:3px double var(--ink)}
+.tabs button{border:1px solid #0000002a;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 20px 6px;min-height:44px;cursor:pointer;font-family:"IM Fell English SC",serif;font-size:20px;color:#2a1c0f;flex:none;filter:saturate(.8) brightness(.92);margin-top:4px}
 #t-methods{background:#c9d6a3}#t-alch{background:#e8c27a}#t-flips{background:#e2a99a}
-.tabs button[aria-selected=true]{filter:none;transform:none;box-shadow:0 -2px 6px #00000025}
+.tabs button[aria-selected=true]{filter:none;margin-top:0;box-shadow:0 -2px 6px #00000025}
 .board{position:relative;padding-left:22px;background:linear-gradient(90deg,transparent 10px,var(--margin) 10px,var(--margin) 11px,transparent 11px,transparent 13px,var(--margin) 13px,var(--margin) 14px,transparent 14px)}
 .sum{display:flex;flex-wrap:wrap;gap:4px 22px;padding:12px 8px 10px;color:var(--faded);font-size:15px;font-style:italic;border-bottom:1px solid var(--rule2)}
 .sum b{color:var(--ink);font-style:normal}
