@@ -83,7 +83,13 @@ label.tg input{width:20px;height:20px;accent-color:var(--gold)}
 .row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
 .row.head{cursor:default;font-size:13px;color:var(--mute);border-top:0}
 .row:not(.head):hover{background:#ffffff0a}
+.row .nm{display:flex;gap:10px;align-items:flex-start}
+.row .nm>div{flex:1}
 .row .nm b{display:block}
+.ico{flex:none;width:36px;height:32px;object-fit:contain;image-rendering:pixelated;background:#0000002a;border-radius:6px;padding:2px}
+.ico.s{width:22px;height:20px;padding:0;background:none;vertical-align:middle;margin-right:4px}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:2px;color:var(--mute);font-size:13px;margin:2px 0}
+.rec .ico.s{margin:0}
 .row .nm small{color:var(--mute);font-size:13px}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .big{font-size:18px;font-weight:600}
@@ -176,7 +182,7 @@ const M=[
  {s:'fletching',l:95,i:[['Dragon dart tip',1],['Feather',1]],o:[['Dragon dart',1]],r:60000,x:'Needs The Tourist Trap. Made 10 at a time'},
  // Crafting
  ...[['sapphire',20],['emerald',27],['ruby',34],['diamond',43],['dragonstone',55]]
-   .map(([g,l])=>({s:'crafting',l,i:[['Uncut '+g,1]],o:[[cap(g),1]],r:2700,n:'Cut '+g+'s'})),
+   .map(([g,l])=>({s:'crafting',l,i:[['Uncut '+g,1]],o:[[cap(g),1]],r:2700,n:'Cut '+(g==='ruby'?'rubie':g)+'s'})),
  {s:'crafting',l:10,i:[['Flax',1]],o:[['Bow string',1]],r:1300},
  {s:'crafting',l:46,i:[['Molten glass',1]],o:[['Unpowered orb',1]],r:1600},
  {s:'crafting',l:54,i:[['Battlestaff',1],['Water orb',1]],o:[['Water battlestaff',1]],r:2400},
@@ -270,6 +276,7 @@ function filters(name,members,sk){
   return true;
 }
 
+function ico(it,small){return it&&it.icon?`<img class="ico${small?' s':''}" src="https://oldschool.runescape.wiki/images/${encodeURIComponent(it.icon.replace(/ /g,'_'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:''}
 function wikiLink(n){return 'https://oldschool.runescape.wiki/w/'+encodeURIComponent(n.replace(/ /g,'_'))}
 
 function render(){
@@ -291,7 +298,7 @@ function render(){
       if(r.can===false)tags.push(`<span class="tag no">Need ${r.m.l} ${cap(r.sk)} (you: ${S.levels[r.sk]||1})</span>`);
       if(r.limited)tags.push('<span class="tag w">Buy-limit capped</span>');
       if(r.lowVol)tags.push('<span class="tag w">Low sell volume</span>');
-      html+=`<div class="row" data-k="${esc(key)}" tabindex="0"><div class="nm"><b>${esc(r.name)}</b>${tags.join('')}</div><span class="num c2">${gp(r.cost)}</span><span class="num c3 ${cls(r.each)}">${gp(r.each)}</span><span class="num c4 big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
+      html+=`<div class="row" data-k="${esc(key)}" tabindex="0"><div class="nm">${ico(r.outs[0].it)}<div><b>${esc(r.name)}</b><span class="rec">${r.ins.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('+')} → ${r.outs.map(x=>ico(x.it,1)+(x.q>1?'×'+x.q:'')).join('')}</span>${tags.join('')}</div></div><span class="num c2">${gp(r.cost)}</span><span class="num c3 ${cls(r.each)}">${gp(r.each)}</span><span class="num c4 big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
       if(S.open===key)html+=detMethod(r);
       html+='</div>';
     }
@@ -302,7 +309,7 @@ function render(){
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy at</span><span class="num c3">Profit each</span><span class="num c4">Profit/hr</span><span class="num c5">Casts/hr</span></div>`;
     for(const r of rows){
       const key='a:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm"><b>${esc(r.it.name)}</b><span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.limited?'<span class="tag w">Buy-limit capped</span>':''}</div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b><span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.limited?'<span class="tag w">Buy-limit capped</span>':''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
       if(S.open===key)html+=`<div class="det"><table><tr><th></th><th>gp</th></tr><tr><td>High alch value</td><td>${fmt(r.it.highalch)}</td></tr><tr><td>Item (${S.mode==='instant'?'instant buy':'buy offer'})</td><td>−${fmt(r.p)}</td></tr><tr><td>Nature rune</td><td>−${fmt(r.natP)}</td></tr><tr><td><b>Profit per cast</b></td><td class="up"><b>${fmt(r.each)}</b></td></tr></table><p>Traded in the last hour: ${fmt(r.v)} · <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
       html+='</div>';
     }
@@ -312,7 +319,7 @@ function render(){
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy / sell</span><span class="num c3">Margin</span><span class="num c4">Potential / 4h</span><span class="num c5">ROI</span></div>`;
     for(const r of rows){
       const key='f:'+r.it.id;
-      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm"><b>${esc(r.it.name)}</b><span class="tag">Limit ${fmt(r.it.limit)}</span><span class="tag">Vol/hr ${fmt(r.v)}</span></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
+      html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b><span class="tag">Limit ${fmt(r.it.limit)}</span><span class="tag">Vol/hr ${fmt(r.v)}</span></div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
       if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th></th><th>gp</th><th>Last trade</th></tr><tr><td>Sell at (high)</td><td>${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax</td><td>−${fmt(r.t)}</td><td></td></tr><tr><td>Buy at (low)</td><td>−${fmt(r.buy)}</td><td>${ago(p.lowTime)}</td></tr><tr><td><b>Margin</b></td><td class="up"><b>${fmt(r.m)}</b></td><td></td></tr></table><p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
       html+='</div>';
     }
@@ -321,7 +328,7 @@ function render(){
 }
 
 function detMethod(r){
-  const line=(x,dir)=>`<tr><td>${dir} ${x.q>1?x.q+' × ':''}<a href="${wikiLink(x.it.name)}">${esc(x.it.name)}</a></td><td>${fmt(x.p)}</td><td>${dir==='Sell'?'−'+fmt(x.t):''}</td><td>${fmt(x.it.limit)}</td><td>${fmt(S.vol[x.it.id])}</td></tr>`;
+  const line=(x,dir)=>`<tr><td>${ico(x.it,1)}${dir} ${x.q>1?x.q+' × ':''}<a href="${wikiLink(x.it.name)}">${esc(x.it.name)}</a></td><td>${fmt(x.p)}</td><td>${dir==='Sell'?'−'+fmt(x.t):''}</td><td>${fmt(x.it.limit)}</td><td>${fmt(S.vol[x.it.id])}</td></tr>`;
   let h=`<div class="det"><table><tr><th></th><th>Price</th><th>Tax</th><th>Limit/4h</th><th>Vol/hr</th></tr>`;
   h+=r.ins.map(x=>line(x,'Buy')).join('')+r.outs.map(x=>line(x,'Sell')).join('');
   if(r.m.f)h+=`<tr><td>Fee</td><td>${fmt(r.m.f)}</td><td></td><td></td><td></td></tr>`;
