@@ -6,56 +6,60 @@
 <title>GE Profit Finder</title>
 <meta name="description" content="Live Old School RuneScape money-making finder: processing methods, high alchs and flips priced from real-time Grand Exchange data after the 2% tax, filtered by your skill levels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&family=Spectral:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1c1712;--panel:#2e261d;--panel2:#3a3024;--line:#5a4a36;--ink:#f1e6cf;--mute:#b5a487;--gold:#ffb83f;--coin:#ffd75e;--up:#5fd35f;--down:#ff6a5a;--warn:#ffa94d}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#efe6d2;--panel:#fbf6ea;--panel2:#f3ead6;--line:#cdb894;--ink:#2a2118;--mute:#6e5c42;--gold:#9a5b00;--coin:#8a6400;--up:#1d8a2a;--down:#c0392b;--warn:#b35c00}}
+:root{color-scheme:light;--desk:#3a2414;--paper:#f3e7cc;--paper2:#ead9b5;--ink:#2a1c0f;--faded:#6d5536;--rule:#5b7aa833;--rule2:#5b7aa866;--margin:#b8392b;--profit:#2c6a27;--loss:#b8392b;--warn:#a45f12;--seal:#8c1f1c;--sealink:#f7ecd4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--desk:#0d0906;--paper:#221a11;--paper2:#2d2317;--ink:#ecdfc3;--faded:#b19b78;--rule:#a9c0ff17;--rule2:#a9c0ff30;--margin:#d4594b;--profit:#93d17c;--loss:#ef7b6b;--warn:#e3a85c;--seal:#a8342b;--sealink:#fbefd6}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.px{font-family:"Pixelify Sans","IBM Plex Sans",sans-serif;letter-spacing:.01em}
+body{margin:0;color:var(--ink);font:17px/1.5 Spectral,Georgia,serif;overflow-x:clip;background:var(--desk) radial-gradient(circle at 20% 0,#ffffff12,transparent 60%) fixed}
+h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-button,input,select{font:inherit;font-size:16px;color:var(--ink)}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.page{max-width:1240px;margin:18px auto 40px;background:var(--paper);border-radius:4px 10px 10px 4px;box-shadow:0 2px 0 #00000030,0 18px 50px #00000070,inset 10px 0 18px -10px #00000040;position:relative}
+.hand{font-family:Caveat,cursive}
+button,input,select{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){.page{margin:0;border-radius:0}}
 </style>
 </head>
 <body>
+<div class="page">
 
 <style>
-header{background:linear-gradient(180deg,#4a3a26,#2a2117);border-bottom:3px solid #000;color:#f6e7c6}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
-header h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;color:#ffb83f;text-shadow:2px 2px 0 #000}
-header p{margin:4px 0 0;color:#d9c7a3;max-width:60ch}
-#live{display:flex;align-items:center;gap:8px;font-size:14px;color:#e8d6b0;background:#00000055;border:1px solid #000;padding:8px 12px;border-radius:6px}
-#dot{width:10px;height:10px;border-radius:50%;background:#777;flex:none}
-#dot.ok{background:#5fd35f;box-shadow:0 0 8px #5fd35f}#dot.bad{background:#ff6a5a}
+header{padding:28px 0 18px;border-bottom:3px double var(--ink)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-inline:28px}
+header h1{margin:0;font-size:clamp(36px,5.5vw,52px);line-height:1.05;letter-spacing:.01em}
+header p{margin:6px 0 0;color:var(--faded);font-style:italic;max-width:62ch}
+#live{display:flex;align-items:center;gap:8px;font-family:Caveat,cursive;font-size:21px;color:var(--faded);transform:rotate(-1.5deg)}
+#dot{width:11px;height:11px;border-radius:50%;background:var(--faded);flex:none;box-shadow:0 0 0 2px var(--paper),0 0 0 3px currentColor}
+#dot.ok{background:var(--profit);color:var(--profit)}#dot.bad{background:var(--loss);color:var(--loss)}
 </style>
 <header><div class="wrap">
-  <div><h1>GE Profit Finder</h1><p>Live Grand Exchange prices, the 2% sale tax and buy limits, turned into what actually makes money for your account right now.</p></div>
-  <div id="live"><span id="dot"></span><span id="liveTxt">Connecting to price feed…</span></div>
+  <div><h1>GE Profit Finder</h1><p>A merchant's ledger for the Grand Exchange: live prices, the 2% sale tax and buy limits, worked out into what pays for your account right now.</p></div>
+  <div id="live"><span id="dot"></span><span id="liveTxt">Fetching prices…</span></div>
 </div></header>
 
 <style>
-.bar{background:var(--panel);border-bottom:1px solid var(--line)}
-.bar .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:16px;padding-block:16px}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:16px 28px;padding:18px 28px;border-bottom:1px solid var(--rule2)}
 @media(max-width:820px){.bar .wrap{grid-template-columns:minmax(0,1fr)}}
 .player form{display:flex;gap:8px}
-input[type=text],input[type=search],select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;width:100%}
-.btn{background:var(--gold);color:#1c1408;border:1px solid #000;border-radius:6px;padding:0 16px;min-height:44px;font-weight:600;cursor:pointer;flex:none}
-input[type=text],input[type=search],select,.btn,.seg{height:46px;min-height:0}
-.seg button{min-height:0;height:100%}
+input[type=text],input[type=search],select{background:var(--paper2);border:0;border-bottom:2px solid var(--ink);border-radius:3px 3px 0 0;padding:0 12px;width:100%;font-size:16px}
+input::placeholder{color:var(--faded);font-style:italic}
+.btn{background:var(--seal);color:var(--sealink);border:0;border-radius:999px;padding:0 20px;font-family:"IM Fell English SC",serif;font-size:18px;cursor:pointer;flex:none;box-shadow:inset 0 -3px 0 #00000040,0 1px 2px #00000050}
+input[type=text],input[type=search],select,.btn,.seg{height:46px}
 .btn:disabled{opacity:.6;cursor:wait}
-#pmsg{font-size:14px;color:var(--mute);margin:8px 0 0}
-#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
-.chip b{color:var(--gold)}
+#pmsg{font-size:15px;color:var(--faded);margin:8px 0 0;font-style:italic}
+#chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-family:Caveat,cursive;font-size:21px;line-height:1.3}
+.chip b{color:var(--seal);font-weight:700}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;align-content:flex-start}
 .ctrls>*{flex:1 1 160px}
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:1 1 260px}
-.seg button{flex:1;background:var(--panel2);border:0;min-height:42px;cursor:pointer;padding:0 10px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--gold);color:#1c1408;font-weight:600}
-label.tg{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer;flex:0 1 auto;margin-right:8px}
-label.tg input{width:20px;height:20px;accent-color:var(--gold)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:3px;overflow:hidden;flex:1 1 260px}
+.seg button{flex:1;background:transparent;border:0;height:100%;cursor:pointer;padding:0 10px;font-size:15px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:500}
+label.tg{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer;flex:0 1 auto;margin-right:8px}
+label.tg input{width:20px;height:20px;accent-color:var(--seal)}
 </style>
 <section class="bar"><div class="wrap">
   <div class="player">
@@ -77,47 +81,57 @@ label.tg input{width:20px;height:20px;accent-color:var(--gold)}
 </div></section>
 
 <style>
-.tabs{display:flex;gap:4px;padding-top:20px;overflow-x:auto}
-.tabs button{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:10px 18px;min-height:44px;cursor:pointer;font-family:"Pixelify Sans",sans-serif;font-size:18px;color:var(--mute);flex:none}
-.tabs button[aria-selected=true]{background:var(--panel2);color:var(--gold)}
-.board{background:var(--panel2);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:8px}
-.sum{display:flex;flex-wrap:wrap;gap:8px 20px;padding:8px 8px 12px;color:var(--mute);font-size:14px}
-.sum b{color:var(--ink)}
-.row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);cursor:pointer}
-.row.head{cursor:default;font-size:13px;color:var(--mute);border-top:0}
-.row:not(.head):hover{background:#ffffff0a}
-.row .nm{display:flex;gap:10px;align-items:flex-start}
+main.wrap{padding:0 28px}
+.tabs{display:flex;gap:6px;padding-top:22px;overflow-x:auto;border-bottom:3px double var(--ink)}
+.tabs button{border:1px solid #0000002a;border-bottom:0;border-radius:10px 10px 0 0;padding:8px 20px 6px;min-height:44px;cursor:pointer;font-family:"IM Fell English SC",serif;font-size:20px;color:#2a1c0f;flex:none;filter:saturate(.8) brightness(.92);transform:translateY(3px)}
+#t-methods{background:#c9d6a3}#t-alch{background:#e8c27a}#t-flips{background:#e2a99a}
+.tabs button[aria-selected=true]{filter:none;transform:none;box-shadow:0 -2px 6px #00000025}
+.board{position:relative;padding-left:22px;background:linear-gradient(90deg,transparent 10px,var(--margin) 10px,var(--margin) 11px,transparent 11px,transparent 13px,var(--margin) 13px,var(--margin) 14px,transparent 14px)}
+.sum{display:flex;flex-wrap:wrap;gap:4px 22px;padding:12px 8px 10px;color:var(--faded);font-size:15px;font-style:italic;border-bottom:1px solid var(--rule2)}
+.sum b{color:var(--ink);font-style:normal}
+.row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,.9fr);align-items:stretch;border-bottom:1px solid var(--rule2);cursor:pointer}
+.row>*{padding:10px 12px}
+.row>.num{border-left:1px solid var(--rule2);display:flex;align-items:center;justify-content:flex-end}
+.row.head{cursor:default;font-family:"IM Fell English SC",serif;font-size:16px;color:var(--faded);border-bottom:3px double var(--ink)}
+.row.head>*{padding-block:6px}
+.row:not(.head):hover{background:#a0783c14}
+.row .nm{display:flex;gap:12px;align-items:flex-start}
 .row .nm>div{flex:1}
-.row .nm b{display:block}
-.ico{flex:none;width:36px;height:32px;object-fit:contain;image-rendering:pixelated;background:#0000002a;border-radius:6px;padding:2px}
-.ico.s{width:22px;height:20px;padding:0;background:none;vertical-align:middle;margin-right:4px}
-.rec{display:flex;flex-wrap:wrap;align-items:center;gap:2px;color:var(--mute);font-size:13px;margin:2px 0}
+.row .nm b{display:block;font-weight:500;font-size:18px;line-height:1.25}
+.ico{flex:none;width:36px;height:32px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #00000040)}
+.ico.s{width:22px;height:20px;vertical-align:middle;margin-right:4px;filter:none}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:2px;color:var(--faded);font-size:14px;margin:2px 0}
 .rec .ico.s{margin:0}
-.row .nm small{color:var(--mute);font-size:13px}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.big{font-size:18px;font-weight:600}
-.up{color:var(--up)}.down{color:var(--down)}
-.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:2px 4px 0 0;color:var(--mute)}
-.spd{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:4px;padding:1px 7px 1px 5px;margin:2px 4px 0 0;font-weight:600;border:1px solid currentColor}
-.spd i{display:inline-flex;gap:2px}.spd i b{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.25}.spd i b.on{opacity:1}
-.spd.s4{color:var(--up)}.spd.s3{color:#9bd35f}.spd.s2{color:var(--warn)}.spd.s1{color:var(--down)}
-.spd small{font-weight:400;opacity:.85}
-.tag.no{border-color:var(--down);color:var(--down)}.tag.w{border-color:var(--warn);color:var(--warn)}
-.det{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;cursor:default;font-size:14px}
+.big{font-size:19px;font-weight:700}
+.up{color:var(--profit)}.down{color:var(--loss)}
+.tag{display:inline-block;font-family:Caveat,cursive;font-size:18px;line-height:1.1;color:var(--faded);margin:2px 10px 0 0}
+.tag.no{color:var(--loss);text-decoration:underline wavy;text-underline-offset:3px;text-decoration-thickness:1px}
+.tag.w{color:var(--warn)}
+.spd{display:inline-flex;align-items:center;gap:6px;font-family:"IM Fell English SC",serif;font-size:14px;border:2px solid currentColor;border-radius:4px;padding:0 7px 0 5px;margin:4px 10px 0 0;transform:rotate(-2deg);opacity:.9}
+.spd i{display:inline-flex;gap:2px}.spd i b{display:block;width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.22}.spd i b.on{opacity:1}
+.spd.s4{color:var(--profit)}.spd.s3{color:#5c8a2a}.spd.s2{color:var(--warn)}.spd.s1{color:var(--loss)}
+@media (prefers-color-scheme:dark){.spd.s3{color:#c3d77a}}
+.spd small{font-family:Spectral,serif;font-size:12px;opacity:.85}
+.det{grid-column:1/-1;margin:0 12px 14px;padding:12px 16px!important;background:var(--paper2);border-left:3px solid var(--margin);cursor:default;font-size:15px}
 .det table{width:100%;border-collapse:collapse}
-.det td,.det th{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.det td,.det th{padding:4px 8px;text-align:right;border-bottom:1px solid var(--rule2);font-variant-numeric:tabular-nums}
 .det td:first-child,.det th:first-child{text-align:left}
-.det th{color:var(--mute);font-weight:500;font-size:13px}
-.det p{margin:8px 0 0;color:var(--mute)}
-.det a{color:var(--gold)}
-.empty{padding:32px;text-align:center;color:var(--mute)}
+.det th{color:var(--faded);font-weight:400;font-family:"IM Fell English SC",serif;font-size:15px}
+.det tr.bal td{border-bottom:3px double var(--ink);border-top:1px solid var(--ink);font-weight:700}
+.det .dr{color:var(--loss)}.det .cr{color:var(--profit)}
+.det p{margin:8px 0 0;color:var(--faded);font-style:italic}
+.det a{color:var(--ink)}
+.empty{padding:32px;text-align:center;color:var(--faded);font-style:italic}
 @media(max-width:700px){
- .row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+ main.wrap{padding:0 12px}
+ .row{grid-template-columns:minmax(0,1fr) auto}
+ .row>*{padding:8px}
  .row.head{display:none}
  .row .c2,.row .c3{display:none}
  .row .c4{grid-column:2;grid-row:1}
- .row .c5{grid-column:2;grid-row:2;font-size:13px}
+ .row .c5{grid-column:2;grid-row:2;font-size:14px}
  .row .nm{grid-row:1/3}
+ .det{margin:0 0 12px;overflow-x:auto}
 }
 </style>
 <main class="wrap">
@@ -128,26 +142,29 @@ label.tg input{width:20px;height:20px;accent-color:var(--gold)}
   </div>
   <div class="board">
     <div class="sum" id="sum"></div>
-    <div id="list"><div class="empty">Loading live prices…</div></div>
+    <div id="list"><div class="empty">Fetching live prices…</div></div>
   </div>
 </main>
 
 <style>
-footer{color:var(--mute);font-size:14px;padding:28px 0 48px}
-footer h2{color:var(--ink);font-size:20px;margin:0 0 8px}
+footer{color:var(--faded);font-size:15px;padding:32px 28px 40px}
+footer h2{color:var(--ink);font-size:24px;margin:0 0 8px}
 footer ul{margin:0;padding-left:18px;max-width:80ch}
-footer a{color:var(--gold)}
+footer li{margin-bottom:4px}
+footer a{color:var(--ink)}
 </style>
-<footer class="wrap">
-  <h2>How the numbers work</h2>
+<footer>
+  <h2>How the sums are kept</h2>
   <ul>
     <li><b>Prices</b> come from the <a href="https://prices.runescape.wiki/">OSRS Wiki real-time prices</a> feed and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case.</li>
     <li><b>GE tax</b>: 2% of each sale, rounded down, capped at 5m per item. Items sold under 50 gp pay nothing, and bonds are exempt.</li>
-    <li><b>Profit/hr</b> uses typical action rates, then caps them by the 4-hour GE buy limit of each ingredient you buy. When a limit is what's holding a method back, its row says so. Selling has no limit, but rows warn when the item barely trades.</li>
+    <li><b>Profit/hr</b> uses typical action rates, capped by each ingredient's 4-hour buy limit and by how many of each item actually trade per hour.</li>
+    <li><b>Speed</b> stamps use the last 24 hours of trading: for alchs and flips, how long one buy limit takes to fill; for skilling, what share of the market the method needs.</li>
     <li><b>Rates are estimates.</b> They assume no burns or failures and normal banking. Real results depend on your setup.</li>
-    <li><b>Player stats</b> come from <a href="https://wiseoldman.net/">Wise Old Man</a>. Loading a name you've never looked up there starts tracking it.</li>
+    <li><b>Player stats</b> come from <a href="https://wiseoldman.net/">Wise Old Man</a>, which pulls fresh hiscores on each lookup.</li>
   </ul>
 </footer>
+</div>
 
 <script>
 {
@@ -341,7 +358,7 @@ function render(){
     for(const r of rows){
       const key='a:'+r.it.id;
       html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Alch ${fmt(r.it.highalch)}</span><span class="tag">Limit ${fmt(r.it.limit)}</span>${r.limited?`<span class="tag w">${r.volCap?'Volume capped':'Buy-limit capped'}</span>`:''}</div></div><span class="num c2">${gp(r.p)}</span><span class="num c3 up">${gp(r.each)}</span><span class="num c4 big up">${gp(r.hr)}</span><span class="num c5">${fmt(r.rate)}</span>`;
-      if(S.open===key)html+=`<div class="det"><table><tr><th></th><th>gp</th></tr><tr><td>High alch value</td><td>${fmt(r.it.highalch)}</td></tr><tr><td>Item (${S.mode==='instant'?'instant buy':'buy offer'})</td><td>−${fmt(r.p)}</td></tr><tr><td>Nature rune</td><td>−${fmt(r.natP)}</td></tr><tr><td><b>Profit per cast</b></td><td class="up"><b>${fmt(r.each)}</b></td></tr></table>${spdDet(r.sp,r.it)}<p><a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
+      if(S.open===key)html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th></tr><tr><td>${ico(r.it,1)}Bought ${esc(r.it.name)} (${S.mode==='instant'?'instant buy':'buy offer'})</td><td class="dr">${fmt(r.p)}</td><td></td></tr><tr><td>${ico(item(NAT),1)}Nature rune</td><td class="dr">${fmt(r.natP)}</td><td></td></tr><tr><td>High alchemy coins</td><td></td><td class="cr">${fmt(r.it.highalch)}</td></tr><tr class="bal"><td>Balance per cast</td><td></td><td class="cr">${fmt(r.each)}</td></tr></table>${spdDet(r.sp,r.it)}<p><a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`;
       html+='</div>';
     }
   }else{
@@ -351,7 +368,7 @@ function render(){
     for(const r of rows){
       const key='f:'+r.it.id;
       html+=`<div class="row" data-k="${key}" tabindex="0"><div class="nm">${ico(r.it)}<div><b>${esc(r.it.name)}</b>${spdBadge(r.sp,r.it)}<span class="tag">Limit ${fmt(r.it.limit)}</span></div></div><span class="num c2">${fmt(r.buy)} / ${fmt(r.sell)}</span><span class="num c3 up">${gp(r.m)}</span><span class="num c4 big up">${gp(r.pot)}</span><span class="num c5">${(r.roi*100).toFixed(1)}%</span>`;
-      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th></th><th>gp</th><th>Last trade</th></tr><tr><td>Sell at (high)</td><td>${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax</td><td>−${fmt(r.t)}</td><td></td></tr><tr><td>Buy at (low)</td><td>−${fmt(r.buy)}</td><td>${ago(p.lowTime)}</td></tr><tr><td><b>Margin</b></td><td class="up"><b>${fmt(r.m)}</b></td><td></td></tr></table>${spdDet(r.sp,r.it)}<p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
+      if(S.open===key){const p=S.latest[r.it.id];html+=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th><th>Last trade</th></tr><tr><td>${ico(r.it,1)}Bought at the low</td><td class="dr">${fmt(r.buy)}</td><td></td><td>${ago(p.lowTime)}</td></tr><tr><td>Sold at the high</td><td></td><td class="cr">${fmt(r.sell)}</td><td>${ago(p.highTime)}</td></tr><tr><td>GE tax on sale</td><td class="dr">${fmt(r.t)}</td><td></td><td></td></tr><tr class="bal"><td>Balance per item</td><td></td><td class="cr">${fmt(r.m)}</td><td></td></tr></table>${spdDet(r.sp,r.it)}<p>Margins move fast. Check the live offer price in-game before committing big money. <a href="${wikiLink(r.it.name)}">Wiki page</a></p></div>`}
       html+='</div>';
     }
   }
@@ -359,11 +376,15 @@ function render(){
 }
 
 function detMethod(r){
-  const line=(x,dir)=>`<tr><td>${ico(x.it,1)}${dir} ${x.q>1?x.q+' × ':''}<a href="${wikiLink(x.it.name)}">${esc(x.it.name)}</a></td><td>${fmt(x.p)}</td><td>${dir==='Sell'?'−'+fmt(x.t):''}</td><td>${fmt(x.it.limit)}</td><td>${fmt(S.vol[x.it.id])}</td></tr>`;
-  let h=`<div class="det"><table><tr><th></th><th>Price</th><th>Tax</th><th>Limit/4h</th><th>Vol/hr</th></tr>`;
-  h+=r.ins.map(x=>line(x,'Buy')).join('')+r.outs.map(x=>line(x,'Sell')).join('');
-  if(r.m.f)h+=`<tr><td>Fee</td><td>${fmt(r.m.f)}</td><td></td><td></td><td></td></tr>`;
-  h+=`<tr><td><b>Profit per action</b></td><td class="${cls(r.each)}"><b>${fmt(r.each)}</b></td><td>${fmt(r.taxT)}</td><td></td><td></td></tr></table>`;
+  // Ledger entry: purchases and tax as debits, sales as credits, balance = profit per action
+  const nm=x=>`${ico(x.it,1)}${x.q>1?x.q+' × ':''}<a href="${wikiLink(x.it.name)}">${esc(x.it.name)}</a>`;
+  const ex=x=>`<td>${fmt(x.p)}${x.q>1?' ea':''}</td><td>${fmt(x.it.limit)}</td><td>${fmt(S.vol[x.it.id])}</td>`;
+  let h=`<div class="det"><table><tr><th>Entry</th><th>Debit</th><th>Credit</th><th>Price</th><th>Limit/4h</th><th>Vol/hr</th></tr>`;
+  h+=r.ins.map(x=>`<tr><td>Bought ${nm(x)}</td><td class="dr">${fmt(x.p*x.q)}</td><td></td>${ex(x)}</tr>`).join('');
+  if(r.m.f)h+=`<tr><td>Fee</td><td class="dr">${fmt(r.m.f)}</td><td></td><td></td><td></td><td></td></tr>`;
+  h+=r.outs.map(x=>`<tr><td>Sold ${nm(x)}</td><td></td><td class="cr">${fmt(x.p*x.q)}</td>${ex(x)}</tr>`).join('');
+  if(r.taxT)h+=`<tr><td>GE tax on sale</td><td class="dr">${fmt(r.taxT)}</td><td></td><td></td><td></td><td></td></tr>`;
+  h+=`<tr class="bal"><td>Balance per action</td><td class="dr">${r.each<0?fmt(-r.each):''}</td><td class="cr">${r.each>=0?fmt(r.each):''}</td><td></td><td></td><td></td></tr></table>`;
   h+=`<p>Typical rate ${fmt(r.m.r)}/hr${r.limited?`, capped to ${fmt(r.rate)}/hr by ${r.volCap?'how much '+esc(r.capBy)+' actually trades':'the '+esc(r.capBy)+' buy limit'}`:''}.${r.sp?` Speed: <b>${r.sp.label}</b>. The slowest item is ${esc(r.sp.by.it.name)}: this method needs ${fmt(r.sp.need)}/hr and about ${fmt(r.sp.mkt)}/hr trade on the GE.`:''}${r.m.x?' '+esc(r.m.x)+'.':''}</p></div>`;
   return h;
 }
