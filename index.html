@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GE Profit Finder</title>
-<meta name="description" content="Live Old School RuneScape money-making finder: processing methods, high alchs and flips priced from real-time Grand Exchange data after the 2% tax, filtered by your skill levels.">
+<meta name="description" content="Live Old School RuneScape and RS3 money-making finder: processing methods, high alchs and flips priced from real-time Grand Exchange data after the 2% tax, filtered by your skill levels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Caveat:wght@500;700&family=Spectral:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,8 @@ header h1{margin:0;font-size:clamp(36px,5.5vw,52px);line-height:1.05;letter-spac
 header p{margin:6px 0 0;color:var(--faded);font-style:italic;max-width:62ch}
 #live{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--faded)}
 .hr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-@media(max-width:700px){.hr{flex-direction:row;align-items:center;justify-content:space-between;width:100%}}
+.gsw{height:40px;border-width:2px}.gsw button{padding:0 14px;font-family:"IM Fell English SC",serif;font-size:17px}
+@media(max-width:700px){.hr{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%}}
 .theme{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--faded);cursor:pointer;background:none;border:0;padding:0;min-height:44px}
 .theme .tr{position:relative;width:54px;height:30px;border-radius:999px;background:var(--paper2);border:2px solid var(--ink);flex:none}
 .theme .tr::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .2s}
@@ -47,6 +48,7 @@ header p{margin:6px 0 0;color:var(--faded);font-style:italic;max-width:62ch}
 <header><div class="wrap">
   <div><h1>GE Profit Finder</h1><p>A merchant's ledger for the Grand Exchange: live prices, the 2% sale tax and buy limits, worked out into what pays for your account right now.</p></div>
   <div class="hr">
+    <div class="seg gsw" role="group" aria-label="Game"><button type="button" data-g="osrs">Old School</button><button type="button" data-g="rs3">RS3</button></div>
     <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg><span class="tr"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <div id="live"><span id="dot"></span><span id="liveTxt">Fetching prices…</span></div>
   </div>
@@ -62,6 +64,11 @@ input::placeholder{color:var(--faded);font-style:italic}
 .btn{background:var(--seal);color:var(--sealink);border:0;border-radius:999px;padding:0 20px;font-family:"IM Fell English SC",serif;font-size:18px;cursor:pointer;flex:none;box-shadow:inset 0 -3px 0 #00000040,0 1px 2px #00000050}
 input[type=text],input[type=search],select,.btn,.seg{height:46px}
 .btn:disabled{opacity:.6;cursor:wait}
+#lvlform{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#lvlform label{display:flex;flex-direction:column;font-size:14px;color:var(--faded);gap:2px}
+#lvlform label span{display:flex;align-items:center;gap:5px}
+#lvlform img{width:18px;height:18px;object-fit:contain}
+#lvlform input{height:40px;background:var(--paper2);border:0;border-bottom:2px solid var(--ink);border-radius:3px 3px 0 0;padding:0 10px;font-size:16px;width:100%}
 #pmsg{font-size:15px;color:var(--faded);margin:8px 0 0;font-style:italic}
 #chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px;font-family:Caveat,cursive;font-size:21px;line-height:1.3}
 .chip{display:inline-flex;align-items:center;gap:5px}
@@ -80,6 +87,7 @@ label.tg input{width:20px;height:20px;accent-color:var(--seal)}
 <section class="bar"><div class="wrap">
   <div class="player">
     <form id="pform"><input type="text" id="rsn" placeholder="Your RuneScape name" autocomplete="off" aria-label="RuneScape name" maxlength="12"><button class="btn" id="pbtn">Load stats</button></form>
+    <form id="lvlform" hidden aria-label="Your levels"></form>
     <p id="pmsg">Load your stats to see only the methods your levels allow. You can still browse everything without them.</p>
     <div id="chips"></div>
   </div>
@@ -214,26 +222,25 @@ footer a{color:var(--ink)}
 <footer>
   <h2>How the sums are kept</h2>
   <ul>
-    <li><b>Prices</b> come from the <a href="https://prices.runescape.wiki/">OSRS Wiki real-time prices</a> feed and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case.</li>
-    <li><b>GE tax</b>: 2% of each sale, rounded down, capped at 5m per item. Items sold under 50 gp pay nothing, and bonds are exempt.</li>
+    <li><b>Prices</b> come from the RuneScape Wiki's <a href="https://prices.runescape.wiki/">real-time prices</a> feeds (Old School and RS3) and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case.</li>
+    <li><b>GE tax</b>: 2% of each sale, rounded down. Old School caps it at 5m per item and charges nothing on sales under 50 gp; RS3 has no cap and charges nothing at 50 gp or less. Bonds are exempt in both.</li>
     <li><b>Profit/hr</b> uses typical action rates, capped by each ingredient's 4-hour buy limit and by how many of each item actually trade per hour.</li>
-    <li><b>Speed</b> stamps use the last 24 hours of trading: for alchs and flips, how long one buy limit takes to fill; for skilling, what share of the market the method needs.</li>
+    <li><b>Speed</b> stamps use the last 24 hours of trading (RS3 estimates a day from the last hour, as no 24-hour feed exists): for alchs and flips, how long one buy limit takes to fill; for skilling, what share of the market the method needs.</li>
     <li><b>GP budget</b> hides anything you can't afford. Flips are limited to what your cash can buy at once. Skilling and alchs assume your cash turns over about once an hour, so profit/hr is capped to one budget's worth of supplies an hour.</li>
     <li><b>Rates are estimates.</b> They assume no burns or failures and normal banking. Real results depend on your setup.</li>
-    <li><b>Player stats</b> come from <a href="https://wiseoldman.net/">Wise Old Man</a>, which pulls fresh hiscores on each lookup.</li>
+    <li><b>Player stats</b>: Old School stats come from <a href="https://wiseoldman.net/">Wise Old Man</a>, which pulls fresh hiscores on each lookup. RS3 hiscores can't be read by websites, so RS3 levels are typed in and remembered.</li>
   </ul>
-  <p class="disc">This content is not endorsed by or affiliated with Jagex. Old School RuneScape, item names and images are the property of Jagex Ltd. Prices courtesy of the OSRS Wiki and RuneLite.</p>
+  <p class="disc">This content is not endorsed by or affiliated with Jagex. RuneScape, Old School RuneScape, item names and images are the property of Jagex Ltd. Prices courtesy of the RuneScape Wiki, the OSRS Wiki and RuneLite.</p>
 </footer>
 </div>
 
 <script>
 {
-const API='https://prices.runescape.wiki/api/v1/osrs';
 const WOM='https://api.wiseoldman.net/v2/players/';
-const BOND=13190, NAT='Nature rune';
+const NAT='Nature rune';
 
 // [skill, level, inputs, outputs, actions/hr, fee per action (coins), note]
-const M=[
+const M_OSRS=[
  // Herblore: cleaning
  ...[['ranarr weed',25],['toadflax',30],['irit leaf',40],['avantoe',48],['kwuarm',54],['snapdragon',59],['cadantine',65],['lantadyme',67],['dwarf weed',70],['torstol',75]]
    .map(([h,l])=>({s:'herblore',l,i:[['Grimy '+h,1]],o:[[cap(h),1]],r:5000,n:'Clean grimy '+h})),
@@ -292,12 +299,78 @@ const M=[
  {s:'',l:1,i:[['Mahogany logs',1]],o:[['Mahogany plank',1]],r:1500,f:1500,n:'Mahogany planks at the sawmill'},
 ];
 // XP per action, keyed by the method's first output item (cannonballs: per steel bar)
-const XPT={'Ranarr weed':7.5,'Toadflax':8,'Irit leaf':8.8,'Avantoe':10,'Kwuarm':11.3,'Snapdragon':11.8,'Cadantine':12.5,'Lantadyme':13.1,'Dwarf weed':13.8,'Torstol':15,
+const XPT_OSRS={'Ranarr weed':7.5,'Toadflax':8,'Irit leaf':8.8,'Avantoe':10,'Kwuarm':11.3,'Snapdragon':11.8,'Cadantine':12.5,'Lantadyme':13.1,'Dwarf weed':13.8,'Torstol':15,
  'Prayer potion(3)':87.5,'Super attack(3)':100,'Super energy(3)':117.5,'Super strength(3)':125,'Super restore(3)':142.5,'Super defence(3)':150,'Ranging potion(3)':162.5,'Magic potion(3)':172.5,'Saradomin brew(3)':180,'Super combat potion(4)':150,
  'Headless arrow':1,'Maple longbow (u)':58.3,'Maple longbow':58.2,'Yew longbow (u)':75,'Yew longbow':75,'Magic longbow (u)':91.5,'Magic longbow':91.5,'Adamant bolts':7,'Runite bolts':10,'Adamant dart':15,'Rune dart':18.8,'Dragon dart':25,
  'Sapphire':50,'Emerald':67.5,'Ruby':85,'Diamond':107.5,'Dragonstone':137.5,'Bow string':15,'Unpowered orb':52.5,'Water battlestaff':100,'Earth battlestaff':112.5,'Fire battlestaff':125,'Air battlestaff':137.5,"Green d'hide vambraces":62,"Green d'hide body":186,"Black d'hide body":258,'Jug of wine':200,
  'Cooked karambwan':190,'Monkfish':150,'Shark':210,'Anglerfish':230,'Steel cannonball':25.6};
 const ALCH_XP=65;
+
+// ===== RS3 methods (RS3 item names differ: "Clean ranarr", "(unfinished)", "(unstrung)", "Bowstring") =====
+const M_RS3=[
+ ...[['ranarr',25],['toadflax',30],['spirit weed',35],['irit',40],['avantoe',48],['kwuarm',54],['snapdragon',59],['cadantine',65],['lantadyme',67],['dwarf weed',70],['torstol',75],['fellstalk',91]]
+   .map(([h,l])=>({s:'herblore',l,i:[['Grimy '+h,1]],o:[['Clean '+h,1]],r:5000,n:'Clean grimy '+h})),
+ ...[['ranarr',30],['toadflax',34],['spirit weed',40],['irit',45],['avantoe',50],['kwuarm',55],['snapdragon',63],['cadantine',66],['lantadyme',69],['dwarf weed',72],['torstol',78],['fellstalk',94]]
+   .map(([h,l])=>({s:'herblore',l,i:[['Clean '+h,1],['Vial of water',1]],o:[[cap(h)+' potion (unfinished)',1]],r:2700})),
+ {s:'herblore',l:38,i:[['Ranarr potion (unfinished)',1],['Snape grass',1]],o:[['Prayer potion (3)',1]],r:2500},
+ {s:'herblore',l:45,i:[['Irit potion (unfinished)',1],['Eye of newt',1]],o:[['Super attack (3)',1]],r:2500},
+ {s:'herblore',l:52,i:[['Avantoe potion (unfinished)',1],['Mort myre fungus',1]],o:[['Super energy (3)',1]],r:2500},
+ {s:'herblore',l:55,i:[['Kwuarm potion (unfinished)',1],['Limpwurt root',1]],o:[['Super strength (3)',1]],r:2500},
+ {s:'herblore',l:63,i:[['Snapdragon potion (unfinished)',1],["Red spiders' eggs",1]],o:[['Super restore (3)',1]],r:2500},
+ {s:'herblore',l:66,i:[['Cadantine potion (unfinished)',1],['White berries',1]],o:[['Super defence (3)',1]],r:2500},
+ {s:'herblore',l:72,i:[['Dwarf weed potion (unfinished)',1],['Wine of Zamorak',1]],o:[['Ranging potion (3)',1]],r:2500},
+ {s:'herblore',l:76,i:[['Lantadyme potion (unfinished)',1],['Potato cactus',1]],o:[['Magic potion (3)',1]],r:2500},
+ {s:'herblore',l:81,i:[['Toadflax potion (unfinished)',1],['Crushed nest',1]],o:[['Saradomin brew (3)',1]],r:2500},
+ {s:'fletching',l:55,i:[['Maple logs',1]],o:[['Maple longbow (unstrung)',1]],r:1700},
+ {s:'fletching',l:55,i:[['Maple longbow (unstrung)',1],['Bowstring',1]],o:[['Maple longbow',1]],r:2500},
+ {s:'fletching',l:70,i:[['Yew logs',1]],o:[['Yew longbow (unstrung)',1]],r:1700},
+ {s:'fletching',l:70,i:[['Yew longbow (unstrung)',1],['Bowstring',1]],o:[['Yew longbow',1]],r:2500},
+ {s:'fletching',l:85,i:[['Magic logs',1]],o:[['Magic longbow (unstrung)',1]],r:1600},
+ {s:'fletching',l:85,i:[['Magic longbow (unstrung)',1],['Bowstring',1]],o:[['Magic longbow',1]],r:2500},
+ {s:'fletching',l:69,i:[['Rune bolts (unf)',1],['Feather',1]],o:[['Rune bolts',1]],r:40000,x:'Made in batches; rate is bolts per hour'},
+ {s:'fletching',l:81,i:[['Rune dart tip',1],['Feather',1]],o:[['Rune dart',1]],r:60000,x:'Made in batches; rate is darts per hour'},
+ {s:'fletching',l:95,i:[['Dragon dart tip',1],['Feather',1]],o:[['Dragon dart',1]],r:60000,x:'Made in batches; rate is darts per hour'},
+ ...[['sapphire',20],['emerald',27],['ruby',34],['diamond',43],['dragonstone',55],['onyx',67]]
+   .map(([g,l])=>({s:'crafting',l,i:[['Uncut '+g,1]],o:[[cap(g),1]],r:2700,n:'Cut '+(g==='ruby'?'rubie':g)+'s'})),
+ {s:'crafting',l:10,i:[['Flax',1]],o:[['Bowstring',1]],r:1300},
+ {s:'crafting',l:46,i:[['Molten glass',1]],o:[['Unpowered orb',1]],r:1600},
+ {s:'crafting',l:54,i:[['Battlestaff',1],['Water orb',1]],o:[['Water battlestaff',1]],r:2400},
+ {s:'crafting',l:58,i:[['Battlestaff',1],['Earth orb',1]],o:[['Earth battlestaff',1]],r:2400},
+ {s:'crafting',l:62,i:[['Battlestaff',1],['Fire orb',1]],o:[['Fire battlestaff',1]],r:2400},
+ {s:'crafting',l:66,i:[['Battlestaff',1],['Air orb',1]],o:[['Air battlestaff',1]],r:2400},
+ {s:'crafting',l:57,i:[['Green dragon leather',1]],o:[['Green dragonhide vambraces',1]],r:1800},
+ {s:'crafting',l:63,i:[['Green dragon leather',3]],o:[['Green dragonhide body',1]],r:1500},
+ {s:'crafting',l:84,i:[['Black dragon leather',3]],o:[['Black dragonhide body',1]],r:1500},
+ {s:'crafting',l:35,i:[['Grapes',1],['Jug of water',1]],o:[['Jug of wine',1]],r:2500,s2:'cooking',n:'Make jugs of wine',x:'Uses Cooking 35, not Crafting'},
+ {s:'cooking',l:30,i:[['Raw karambwan',1]],o:[['Cooked karambwan',1]],r:1300,x:'Needs Tai Bwo Wannai Trio'},
+ {s:'cooking',l:62,i:[['Raw monkfish',1]],o:[['Monkfish',1]],r:1300},
+ {s:'cooking',l:80,i:[['Raw shark',1]],o:[['Shark',1]],r:1300},
+ {s:'cooking',l:93,i:[['Raw rocktail',1]],o:[['Rocktail',1]],r:1300},
+ {s:'',l:1,i:[['Green dragonhide',1]],o:[['Green dragon leather',1]],r:1800,f:20,n:'Tan green dragonhide',x:'Tanner charges 20 gp per hide'},
+ {s:'',l:1,i:[['Black dragonhide',1]],o:[['Black dragon leather',1]],r:1800,f:20,n:'Tan black dragonhide',x:'Tanner charges 20 gp per hide'},
+ {s:'',l:1,i:[['Oak logs',1]],o:[['Oak plank',1]],r:1500,f:250,n:'Oak planks at the sawmill'},
+ {s:'',l:1,i:[['Teak logs',1]],o:[['Teak plank',1]],r:1500,f:500,n:'Teak planks at the sawmill'},
+ {s:'',l:1,i:[['Mahogany logs',1]],o:[['Mahogany plank',1]],r:1500,f:1500,n:'Mahogany planks at the sawmill'},
+];
+const XPT_RS3={'Clean ranarr':7.5,'Clean toadflax':8,'Clean spirit weed':7.8,'Clean irit':8.8,'Clean avantoe':10,'Clean kwuarm':11.3,'Clean snapdragon':11.8,'Clean cadantine':12.5,'Clean lantadyme':13.1,'Clean dwarf weed':13.8,'Clean torstol':15,'Clean fellstalk':16.8,
+ 'Prayer potion (3)':87.5,'Super attack (3)':100,'Super energy (3)':117.5,'Super strength (3)':125,'Super restore (3)':142.5,'Super defence (3)':150,'Ranging potion (3)':162.5,'Magic potion (3)':172.5,'Saradomin brew (3)':180,
+ 'Maple longbow (unstrung)':58.3,'Maple longbow':58.2,'Yew longbow (unstrung)':75,'Yew longbow':75,'Magic longbow (unstrung)':91.5,'Magic longbow':91.5,'Rune bolts':10,'Rune dart':18.8,'Dragon dart':25,
+ 'Sapphire':50,'Emerald':67.5,'Ruby':85,'Diamond':107.5,'Dragonstone':137.5,'Onyx':167.5,'Bowstring':15,'Unpowered orb':52.5,'Water battlestaff':100,'Earth battlestaff':112.5,'Fire battlestaff':125,'Air battlestaff':137.5,'Green dragonhide vambraces':62,'Green dragonhide body':186,'Black dragonhide body':258,'Jug of wine':200,
+ 'Cooked karambwan':190,'Monkfish':150,'Shark':210,'Rocktail':225};
+
+// ===== Per-game settings =====
+const GAMES={
+ osrs:{key:'osrs',label:'Old School',api:'https://prices.runescape.wiki/api/v1/osrs',wiki:'https://oldschool.runescape.wiki',bondName:'Old school bond',taxFree:49,taxCap:5e6,has24h:true,stats:'wom',
+   skills:['herblore','fletching','crafting','cooking','smithing','magic'],skillIcon:s=>cap(s)+'_icon.png',
+   ranges:{'1D':['5m',288,'timestep=5m'],'1W':['1h',168,'timestep=1h'],'1M':['6h',120,'timestep=6h'],'1Y':['24h',365,'timestep=24h']}},
+ rs3:{key:'rs3',label:'RS3',api:'https://prices.runescape.wiki/api/v2/rs',wiki:'https://runescape.wiki',bondName:'Bond',taxFree:50,taxCap:Infinity,has24h:false,stats:'typed',
+   skills:['herblore','fletching','crafting','cooking','magic'],skillIcon:s=>cap(s)+'.png',
+   ranges:{'1D':['5m',1e4,'lookback=24h'],'1W':['1h',1e4,'lookback=7d'],'1M':['6h',1e4,'lookback=30d'],'1Y':['24h',1e4,'lookback=1y']}}
+};
+let G,M,XPT,API;
+function useGame(g){G=GAMES[g]||GAMES.osrs;M=G.key==='rs3'?M_RS3:M_OSRS;XPT=G.key==='rs3'?XPT_RS3:XPT_OSRS;API=G.api}
+const hashGame=()=>/^#rs3-item-/.test(location.hash)?'rs3':/^#item-/.test(location.hash)?'osrs':null;
+
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
 const $=id=>document.getElementById(id);
@@ -308,11 +381,15 @@ const gp=n=>fmt(n)+' gp';
 const cls=n=>n>0?'up':n<0?'down':'';
 const store={get(k,d){try{const v=localStorage.getItem('gepf_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gepf_'+k,JSON.stringify(v))}catch{}}};
 
-const S={items:{},byName:{},latest:{},vol:{},updated:0,levels:store.get('levels',null),rsn:store.get('rsn',''),mode:store.get('mode','patient'),tab:'methods',open:null,sort:store.get('sort','hr')};
+const S={game:hashGame()||store.get('game','osrs'),items:{},byName:{},latest:{},vol:{},updated:0,levels:null,rsn:'',mode:store.get('mode','patient'),tab:'methods',open:null,sort:store.get('sort','hr')};
 
 // '10m', '500k', '1.5b', '2,000,000' -> coins; blank -> no budget
 function parseGp(v){const m=String(v).trim().toLowerCase().replace(/,/g,'').match(/^(\d*\.?\d+)\s*([kmb])?$/);if(!m)return 0;return Math.floor(parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[m[2]]||1))}
-const tax=(p,id)=>id===BOND?0:Math.min(Math.floor(p*0.02),5e6);
+useGame(S.game);
+const lvKey=()=>G.key==='rs3'?'levels_rs3':'levels';
+function loadLevels(){S.levels=store.get(lvKey(),null);S.rsn=G.stats==='wom'?store.get('rsn',''):''}
+loadLevels();
+const tax=(p,id)=>id===S.bondId||p<=G.taxFree?0:Math.min(Math.floor(p*0.02),G.taxCap);
 function buyP(id){const p=S.latest[id];if(!p)return null;return S.mode==='instant'?(p.high??p.low):(p.low??p.high)}
 function sellP(id){const p=S.latest[id];if(!p)return null;return S.mode==='instant'?(p.low??p.high):(p.high??p.low)}
 const item=n=>S.byName[n.toLowerCase()];
@@ -383,7 +460,7 @@ function filters(name,members,sk){
   return true;
 }
 
-function ico(it,small){return it&&it.icon?`<img class="ico${small?' s':''}" src="https://oldschool.runescape.wiki/images/${encodeURIComponent(it.icon.replace(/ /g,'_'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:''}
+function ico(it,small){return it&&it.icon?`<img class="ico${small?' s':''}" src="${G.wiki}/images/${encodeURIComponent(it.icon.replace(/ /g,'_'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:''}
 // How long one buy limit takes to trade at the 24h pace. side: 'both' = slower of buy and sell side
 function speed(it,side){
   const d=S.v24&&S.v24[it.id];if(!d)return null;
@@ -403,8 +480,8 @@ function mBadge(sp){
 }
 function dur(h){return h<1/60?'under a minute':h<1?Math.round(h*60)+' min':h<48?(h<10?h.toFixed(1):Math.round(h))+' hr':Math.round(h/24)+' days'}
 function spdDet(sp,it){return sp?`<p>Speed: <b>${sp.label}</b>. In the last 24h, ${fmt(sp.l)} sold instantly (what fills your buy offers) and ${fmt(sp.h)} bought instantly (what fills your sell offers). At that pace ${it.limit?'one buy limit of '+fmt(it.limit):'10 of them (buy limit unknown)'} takes about ${dur(sp.hrs)}.</p>`:''}
-function itemA(it,txt){return `<a class="il" href="#item-${it.id}" target="_blank" rel="noopener" title="Open ${esc(it.name)} in a new tab">${txt??esc(it.name)}</a>`}
-function wikiLink(n){return 'https://oldschool.runescape.wiki/w/'+encodeURIComponent(n.replace(/ /g,'_'))}
+function itemA(it,txt){return `<a class="il" href="#${G.key==='rs3'?'rs3-':''}item-${it.id}" target="_blank" rel="noopener" title="Open ${esc(it.name)} in a new tab">${txt??esc(it.name)}</a>`}
+function wikiLink(n){return G.wiki+'/w/'+encodeURIComponent(n.replace(/ /g,'_'))}
 
 function render(){
   const L=$('list'),sum=$('sum');
@@ -478,6 +555,7 @@ async function getJSON(u,o){const r=await fetch(u,o);if(!r.ok){const e=new Error
 async function loadMapping(){
   const map=await getJSON(API+'/mapping');
   for(const it of map){S.items[it.id]=it;S.byName[it.name.toLowerCase()]=it}
+  S.bondId=item(G.bondName)?.id;
 }
 async function loadLatest(){
   const d=await getJSON(API+'/latest');S.latest=d.data;S.updated=Date.now();
@@ -486,24 +564,25 @@ async function loadVol(){
   const d=await getJSON(API+'/1h');const v={};
   for(const id in d.data){const x=d.data[id];v[id]=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}
   S.vol=v;
-  const d2=await getJSON(API+'/24h');const w={};
-  for(const id in d2.data){const x=d2.data[id];w[id]={h:x.highPriceVolume||0,l:x.lowPriceVolume||0}}
+  const w={};
+  if(G.has24h){const d2=await getJSON(API+'/24h');for(const id in d2.data){const x=d2.data[id];w[id]={h:x.highPriceVolume||0,l:x.lowPriceVolume||0}}}
+  else for(const id in d.data){const x=d.data[id];w[id]={h:(x.highPriceVolume||0)*24,l:(x.lowPriceVolume||0)*24}} // RS3 has no 24h feed: estimate a day from the last hour
   S.v24=w;
 }
 function setLive(ok,msg){$('dot').className=ok?'ok':'bad';$('liveTxt').textContent=msg}
 let lastVol=0;
 // ===== Item page (opened as #item-<id>, usually in a new tab) =====
-const RANGES={'1D':['5m',288],'1W':['1h',168],'1M':['6h',120],'1Y':['24h',365]};
 S.range=store.get('range','1W');S.ts={};
 function route(){
-  const m=location.hash.match(/^#item-(\d+)$/);S.itemId=m?+m[1]:null;
+  const m=location.hash.match(/^#(rs3-)?item-(\d+)$/);S.itemId=m?+m[2]:null;
+  if(m&&(m[1]?'rs3':'osrs')!==G.key){switchGame(m[1]?'rs3':'osrs',false);return}
   document.querySelector('.bar').hidden=!!m;document.querySelector('main').hidden=!!m;$('itemView').hidden=!m;
   if(m){scrollTo(0,0);renderItem();loadSeries()}else{document.title='GE Profit Finder';render()}
 }
 addEventListener('hashchange',route);
 async function loadSeries(){
-  const id=S.itemId;if(id==null)return;const [step]=RANGES[S.range],key=id+':'+step;
-  if(!(key in S.ts)){try{const d=await getJSON(API+'/timeseries?timestep='+step+'&id='+id);S.ts[key]=d.data||[]}catch{S.ts[key]=null}}
+  const id=S.itemId;if(id==null)return;const q=G.ranges[S.range][2],key=G.key+':'+id+':'+S.range;
+  if(!(key in S.ts)){try{const d=await getJSON(API+'/timeseries?'+q+'&id='+id);S.ts[key]=d.data||[]}catch{S.ts[key]=null}}
   if(S.itemId===id)drawChart();
 }
 function renderItem(){
@@ -525,7 +604,7 @@ function renderItem(){
    ${fig('Traded in 24h',sp?fmt(sp.day):'–',sp?`${fmt(sp.l)} sold · ${fmt(sp.h)} bought`:'')}
    ${fig('High alch',it.highalch?gp(it.highalch):'–',ap!=null?`${ap>=0?'+':''}${fmt(ap)} gp per cast after rune`:'',ap>0?'up':'')}
   </div>
-  <div class="chartbox"><div class="ranges"><div class="seg" role="group" aria-label="Chart range">${Object.keys(RANGES).map(k=>`<button type="button" data-r="${k}" aria-pressed="${k===S.range}">${k}</button>`).join('')}</div>
+  <div class="chartbox"><div class="ranges"><div class="seg" role="group" aria-label="Chart range">${Object.keys(G.ranges).map(k=>`<button type="button" data-r="${k}" aria-pressed="${k===S.range}">${k}</button>`).join('')}</div>
    <div><span class="lg"><i style="background:var(--margin)"></i>Sell (high)</span><span class="lg"><i style="background:var(--profit)"></i>Buy (low)</span></div></div>
    <div id="chinfo">Loading price history…</div><svg id="chart" role="img" aria-label="Price history chart"></svg></div>
   <div class="used"><h3>Money-making methods with this item</h3>${used.length?`<div class="row head"><span>Method</span><span class="num">Role</span><span class="num">Profit/hr</span><span class="num">Profit each</span></div>`+used.map(r=>`<div class="row"><div class="nm">${ico(r.outs[0].it)}<div><b>${esc(r.name)}</b>${r.sk?`<span class="tag">${cap(r.sk)} ${r.m.l}</span>`:''}</div></div><span class="num">${r.ins.some(x=>x.it.id===id)?'Ingredient':'Product'}</span><span class="num big ${cls(r.hr)}">${gp(r.hr)}</span><span class="num ${cls(r.each)}">${gp(r.each)}</span></div>`).join(''):'<p class="empty">This item isn\'t part of any skilling method on the site yet.</p>'}</div>
@@ -535,7 +614,7 @@ function renderItem(){
 }
 function drawChart(){
   const svg=$('chart'),info=$('chinfo');if(!svg)return;
-  const [step,n]=RANGES[S.range],raw=S.ts[S.itemId+':'+step];
+  const [step,n]=G.ranges[S.range],raw=S.ts[G.key+':'+S.itemId+':'+S.range];
   if(raw===undefined)return;
   if(raw===null){info.textContent='Couldn\'t load price history.';svg.innerHTML='';return}
   const d=raw.slice(-n);
@@ -578,10 +657,9 @@ tick();setInterval(tick,60000);
 
 // --- player
 const SK=['attack','defence','strength','hitpoints','ranged','prayer','magic','cooking','woodcutting','fletching','fishing','firemaking','crafting','smithing','mining','herblore','agility','thieving','slayer','farming','runecraft','hunter','construction'];
-const SHOW=['herblore','fletching','crafting','cooking','smithing','magic'];
 function showChips(){
-  if(!S.levels){$('chips').innerHTML='';return}
-  $('chips').innerHTML=SHOW.map(s=>`<span class="chip" title="${cap(s)}"><img src="https://oldschool.runescape.wiki/images/${cap(s)}_icon.png" alt="" onerror="this.remove()">${cap(s)} <b>${S.levels[s]||1}</b></span>`).join('');
+  if(!S.levels||G.stats==='typed'){$('chips').innerHTML='';return}
+  $('chips').innerHTML=G.skills.map(s=>`<span class="chip" title="${cap(s)}"><img src="${G.wiki}/images/${G.skillIcon(s)}" alt="" onerror="this.remove()">${cap(s)} <b>${S.levels[s]||1}</b></span>`).join('');
 }
 async function loadPlayer(name){
   name=name.trim();if(!name)return;
@@ -598,7 +676,7 @@ async function loadPlayer(name){
     }
     const sk=p?.latestSnapshot?.data?.skills;if(!sk)throw new Error('no stats');
     const lv={};for(const s of SK)lv[s]=sk[s]?.level>0?sk[s].level:1;
-    S.levels=lv;S.rsn=p.displayName||name;store.set('levels',lv);store.set('rsn',S.rsn);
+    S.levels=lv;S.rsn=p.displayName||name;store.set(lvKey(),lv);store.set('rsn',S.rsn);
     const at=p.latestSnapshot.createdAt?new Date(p.latestSnapshot.createdAt):null;
     $('pmsg').textContent=`Showing ${fresh?'latest':'saved'} stats for ${S.rsn}${at?' (as of '+at.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})+')':''}. Methods you can't do yet are tagged in red.`;
     $('canDo').checked=true;showChips();render();
@@ -608,8 +686,34 @@ async function loadPlayer(name){
 }
 
 // --- controls
-const SKS=[...new Set(M.map(m=>m.s2||m.s).filter(Boolean))].sort();
-$('skill').insertAdjacentHTML('beforeend',SKS.map(s=>`<option value="${s}">${cap(s)}</option>`).join(''));
+function fillSkills(){const SKS=[...new Set(M.map(m=>m.s2||m.s).filter(Boolean))].sort();$('skill').innerHTML='<option value="">All skills</option>'+SKS.map(s=>`<option value="${s}">${cap(s)}</option>`).join('')}
+function setupPlayer(){
+  const typed=G.stats==='typed';$('pform').hidden=typed;$('lvlform').hidden=!typed;
+  if(typed){
+    const lv=S.levels||{};
+    $('lvlform').innerHTML=G.skills.map(s=>`<label><span><img src="${G.wiki}/images/${G.skillIcon(s)}" alt="" onerror="this.remove()">${cap(s)}</span><input type="number" inputmode="numeric" min="1" max="120" id="lv-${s}" value="${lv[s]||''}" placeholder="1"></label>`).join('');
+    $('pmsg').textContent=S.levels?'Your RS3 levels are saved. Methods you can\'t do yet are tagged in red.':'Type your RS3 levels to see only the methods you can do. RS3 hiscores can\'t be read by websites, so they\'re entered by hand and remembered.';
+    $('canDo').checked=!!S.levels;
+  }else{
+    $('rsn').value=S.rsn||'';
+    $('pmsg').textContent=S.rsn&&S.levels?`Showing saved stats for ${S.rsn}. Press Load stats to refresh.`:'Load your stats to see only the methods your levels allow. You can still browse everything without them.';
+    $('canDo').checked=!!S.levels;
+  }
+  showChips();
+}
+$('lvlform').addEventListener('input',()=>{const lv={};let any=false;for(const s of G.skills){const v=parseInt($('lv-'+s).value,10);if(v>0){lv[s]=Math.min(v,120);any=true}}S.levels=any?lv:null;store.set(lvKey(),S.levels);$('canDo').checked=any;$('pmsg').textContent=any?'Your RS3 levels are saved. Methods you can\'t do yet are tagged in red.':'Type your RS3 levels to see only the methods you can do.';render()});
+$('lvlform').addEventListener('submit',e=>e.preventDefault());
+function syncGameUI(){document.querySelectorAll('.gsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G.key));document.documentElement.dataset.game=G.key}
+function switchGame(g,persist=true){
+  if(persist)store.set('game',g);S.game=g;useGame(g);
+  S.items={};S.byName={};S.latest={};S.vol={};S.v24={};S.ts={};S.updated=0;S.open=null;lastVol=0;
+  loadLevels();fillSkills();setupPlayer();syncGameUI();
+  $('list').innerHTML='<div class="empty">Fetching '+G.label+' prices…</div>';$('sum').innerHTML='';setLive(false,'Fetching '+G.label+' prices…');
+  if(persist&&S.itemId!=null){history.replaceState(null,'',location.pathname+location.search);S.itemId=null}
+  route();tick();
+}
+document.querySelectorAll('.gsw button').forEach(b=>b.onclick=()=>{if(b.dataset.g!==G.key)switchGame(b.dataset.g)});
+fillSkills();
 $('pform').addEventListener('submit',e=>{e.preventDefault();loadPlayer($('rsn').value)});
 function setMode(m){S.mode=m;store.set('mode',m);$('mPatient').setAttribute('aria-pressed',m==='patient');$('mInstant').setAttribute('aria-pressed',m==='instant');render()}
 $('mPatient').onclick=()=>setMode('patient');$('mInstant').onclick=()=>setMode('instant');
@@ -620,8 +724,8 @@ $('budget').value=store.get('budget','');S.budget=parseGp($('budget').value);
 for(const t of ['methods','alch','flips'])$('t-'+t).onclick=()=>{S.tab=t;S.open=null;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='t-'+t));$('skill').disabled=t!=='methods';$('canDo').disabled=t!=='methods';render()};
 $('list').addEventListener('click',e=>{const sb=e.target.closest('.srt');if(sb){S.sort=sb.dataset.s;store.set('sort',S.sort);render();return}if(e.target.closest('.det')||e.target.closest('a'))return;const r=e.target.closest('.row[data-k]');if(!r)return;S.open=S.open===r.dataset.k?null:r.dataset.k;render()});
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.row[data-k]')){S.open=S.open===e.target.dataset.k?null:e.target.dataset.k;render()}});
-if(S.rsn){$('rsn').value=S.rsn;if(S.levels){$('pmsg').textContent=`Showing saved stats for ${S.rsn}. Press Load stats to refresh.`;$('canDo').checked=true}}
-setMode(S.mode);showChips();route();
+setupPlayer();syncGameUI();
+setMode(S.mode);route();
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':!!self.matchMedia?.('(prefers-color-scheme: dark)').matches};
 const syncTheme=()=>$('theme').setAttribute('aria-checked',isDark());
 $('theme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('theme',t);syncTheme()};
