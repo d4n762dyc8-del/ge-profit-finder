@@ -222,7 +222,7 @@ footer a{color:var(--ink)}
 <footer>
   <h2>How the sums are kept</h2>
   <ul>
-    <li><b>Prices</b> come from the RuneScape Wiki's <a href="https://prices.runescape.wiki/">real-time prices</a> feeds (Old School and RS3) and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case.</li>
+    <li><b>Prices</b> come from the RuneScape Wiki's <a href="https://prices.runescape.wiki/">real-time prices</a> feeds (Old School and RS3) and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case. To ignore one-off odd trades, profits use the average price of the last 5 minutes, then the last hour; a single last trade only counts if it happened in the past 6 hours.</li>
     <li><b>GE tax</b>: 2% of each sale, rounded down. Old School caps it at 5m per item and charges nothing on sales under 50 gp; RS3 has no cap and charges nothing at 50 gp or less. Bonds are exempt in both.</li>
     <li><b>Profit/hr</b> uses typical action rates, capped by each ingredient's 4-hour buy limit and by how many of each item actually trade per hour.</li>
     <li><b>Speed</b> stamps use the last 24 hours of trading (RS3 estimates a day from the last hour, as no 24-hour feed exists): for alchs and flips, how long one buy limit takes to fill; for skilling, what share of the market the method needs.</li>
@@ -381,7 +381,7 @@ const gp=n=>fmt(n)+' gp';
 const cls=n=>n>0?'up':n<0?'down':'';
 const store={get(k,d){try{const v=localStorage.getItem('gepf_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('gepf_'+k,JSON.stringify(v))}catch{}}};
 
-const S={game:hashGame()||store.get('game','osrs'),items:{},byName:{},latest:{},vol:{},updated:0,levels:null,rsn:'',mode:store.get('mode','patient'),tab:'methods',open:null,sort:store.get('sort','hr')};
+const S={a5:{},a1:{},game:hashGame()||store.get('game','osrs'),items:{},byName:{},latest:{},vol:{},updated:0,levels:null,rsn:'',mode:store.get('mode','patient'),tab:'methods',open:null,sort:store.get('sort','hr')};
 
 // '10m', '500k', '1.5b', '2,000,000' -> coins; blank -> no budget
 function parseGp(v){const m=String(v).trim().toLowerCase().replace(/,/g,'').match(/^(\d*\.?\d+)\s*([kmb])?$/);if(!m)return 0;return Math.floor(parseFloat(m[1])*({k:1e3,m:1e6,b:1e9}[m[2]]||1))}
@@ -390,8 +390,17 @@ const lvKey=()=>G.key==='rs3'?'levels_rs3':'levels';
 function loadLevels(){S.levels=store.get(lvKey(),null);S.rsn=G.stats==='wom'?store.get('rsn',''):''}
 loadLevels();
 const tax=(p,id)=>id===S.bondId||p<=G.taxFree?0:Math.min(Math.floor(p*0.02),G.taxCap);
-function buyP(id){const p=S.latest[id];if(!p)return null;return S.mode==='instant'?(p.high??p.low):(p.low??p.high)}
-function sellP(id){const p=S.latest[id];if(!p)return null;return S.mode==='instant'?(p.low??p.high):(p.high??p.low)}
+// Steadier prices: 5-minute average, then hourly average, then the last trade only if it happened in the last 6 hours.
+// side 'h' = instant-buy price (what sell offers get), 'l' = instant-sell price (what buy offers pay)
+function px(id,side){
+  const a5=S.a5[id],a1=S.a1[id],p=S.latest[id];
+  if(a5&&a5[side]!=null&&a5[side+'v']>0)return Math.round(a5[side]);
+  if(a1&&a1[side]!=null&&a1[side+'v']>0)return Math.round(a1[side]);
+  const v=p&&p[side==='h'?'high':'low'],t=p&&p[side==='h'?'highTime':'lowTime'];
+  return v!=null&&Date.now()/1000-t<21600?v:null;
+}
+function buyP(id){return S.mode==='instant'?(px(id,'h')??px(id,'l')):(px(id,'l')??px(id,'h'))}
+function sellP(id){return S.mode==='instant'?(px(id,'l')??px(id,'h')):(px(id,'h')??px(id,'l'))}
 const item=n=>S.byName[n.toLowerCase()];
 
 function evalMethod(m){
@@ -439,8 +448,8 @@ function alchRows(){
 function flipRows(){
   const rows=[];
   for(const id in S.items){
-    const it=S.items[id],p=S.latest[id];if(!p||!p.high||!p.low)continue;
-    const fresh=Date.now()/1000-Math.min(p.highTime||0,p.lowTime||0);if(fresh>3600)continue;
+    const it=S.items[id],hi=px(id,'h'),lo=px(id,'l');if(!hi||!lo)continue;
+    const p={high:hi,low:lo};
     if(S.budget&&p.low>S.budget)continue;
     const t=tax(p.high,it.id),m=p.high-t-p.low;if(m<=0)continue;
     const v=S.vol[id]??0;if(v<10)continue;
@@ -557,11 +566,13 @@ async function loadMapping(){
   for(const it of map){S.items[it.id]=it;S.byName[it.name.toLowerCase()]=it}
   S.bondId=item(G.bondName)?.id;
 }
+const avgMap=d=>{const o={};for(const id in d.data){const x=d.data[id];o[id]={h:x.avgHighPrice,l:x.avgLowPrice,hv:x.highPriceVolume||0,lv:x.lowPriceVolume||0}}return o};
 async function loadLatest(){
-  const d=await getJSON(API+'/latest');S.latest=d.data;S.updated=Date.now();
+  const [d,f]=await Promise.all([getJSON(API+'/latest'),getJSON(API+'/5m').catch(()=>null)]);
+  S.latest=d.data;if(f)S.a5=avgMap(f);S.updated=Date.now();
 }
 async function loadVol(){
-  const d=await getJSON(API+'/1h');const v={};
+  const d=await getJSON(API+'/1h');const v={};S.a1=avgMap(d);
   for(const id in d.data){const x=d.data[id];v[id]=(x.highPriceVolume||0)+(x.lowPriceVolume||0)}
   S.vol=v;
   const w={};
@@ -590,15 +601,15 @@ function renderItem(){
   if(!Object.keys(S.items).length){V.innerHTML='<div class="empty">Fetching item…</div>';return}
   const it=S.items[id];if(!it){V.innerHTML='<a class="back" href="#">← All money-makers</a><div class="empty">No tradeable item with that id.</div>';return}
   document.title=it.name+' · GE Profit Finder';
-  const p=S.latest[id]||{},t=p.high?tax(p.high,id):0,m=p.high&&p.low?p.high-t-p.low:null,sp=speed(it,'both');
+  const L=S.latest[id]||{},p={high:px(id,'h'),low:px(id,'l')},t=p.high?tax(p.high,id):0,m=p.high&&p.low?p.high-t-p.low:null,sp=speed(it,'both');
   const nat=item(NAT),natP=nat?buyP(nat.id):null,bp=buyP(id),ap=it.highalch&&bp!=null&&natP!=null?it.highalch-bp-natP:null;
   const used=M.map(evalMethod).filter(r=>!r.missing&&!r.noPrice&&[...r.ins,...r.outs].some(x=>x.it.id===id)).sort((a,b)=>b.hr-a.hr);
   const fig=(k,v,sm,c='')=>`<div class="fig"><span>${k}</span><b class="${c}">${v}</b><small>${sm}</small></div>`;
   V.innerHTML=`<a class="back" href="#">← All money-makers</a>
   <div class="ivh">${ico(it)}<div><h2>${esc(it.name)}</h2><p>${esc(it.examine||'')}</p><span class="tag">${it.members?'Members':'Free-to-play'}</span>${spdBadge(sp,it)}</div></div>
   <div class="figs">
-   ${fig('Buy at (low)',p.low?gp(p.low):'–',p.lowTime?'last traded '+ago(p.lowTime):'no recent trade')}
-   ${fig('Sell at (high)',p.high?gp(p.high):'–',p.highTime?'last traded '+ago(p.highTime):'no recent trade')}
+   ${fig('Buy at (low)',p.low?gp(p.low):'–',L.lowTime?`average · last trade ${fmt(L.low)} ${ago(L.lowTime)}`:'no recent trade')}
+   ${fig('Sell at (high)',p.high?gp(p.high):'–',L.highTime?`average · last trade ${fmt(L.high)} ${ago(L.highTime)}`:'no recent trade')}
    ${fig('Margin after tax',m!=null?gp(m):'–',m!=null&&p.low?`${(m/p.low*100).toFixed(1)}% ROI · tax ${fmt(t)}`:'',m>0?'up':m<0?'down':'')}
    ${fig('Buy limit',it.limit?fmt(it.limit):'Unknown','per 4 hours')}
    ${fig('Traded in 24h',sp?fmt(sp.day):'–',sp?`${fmt(sp.l)} sold · ${fmt(sp.h)} bought`:'')}
@@ -706,7 +717,7 @@ $('lvlform').addEventListener('submit',e=>e.preventDefault());
 function syncGameUI(){document.querySelectorAll('.gsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G.key));document.documentElement.dataset.game=G.key}
 function switchGame(g,persist=true){
   if(persist)store.set('game',g);S.game=g;useGame(g);
-  S.items={};S.byName={};S.latest={};S.vol={};S.v24={};S.ts={};S.updated=0;S.open=null;lastVol=0;
+  S.items={};S.byName={};S.latest={};S.a5={};S.a1={};S.vol={};S.v24={};S.ts={};S.updated=0;S.open=null;lastVol=0;
   loadLevels();fillSkills();setupPlayer();syncGameUI();
   $('list').innerHTML='<div class="empty">Fetching '+G.label+' prices…</div>';$('sum').innerHTML='';setLive(false,'Fetching '+G.label+' prices…');
   if(persist&&S.itemId!=null){history.replaceState(null,'',location.pathname+location.search);S.itemId=null}
