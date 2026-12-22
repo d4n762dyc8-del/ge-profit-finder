@@ -222,7 +222,7 @@ footer a{color:var(--ink)}
 <footer>
   <h2>How the sums are kept</h2>
   <ul>
-    <li><b>Prices</b> come from the RuneScape Wiki's <a href="https://prices.runescape.wiki/">real-time prices</a> feeds (Old School and RS3) and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case. To ignore one-off odd trades, profits use the average price of the last 5 minutes, then the last hour; a single last trade only counts if it happened in the past 6 hours.</li>
+    <li><b>Prices</b> come from the RuneScape Wiki's <a href="https://prices.runescape.wiki/">real-time prices</a> feeds (Old School and RS3) and refresh every 60 seconds. <i>Patient offers</i> buys at the latest low price and sells at the latest high price. <i>Instant</i> does the opposite, which is the worst case. To ignore one-off odd trades, profits use the average price of the last 5 minutes (when at least 20 trades happened), then the last hour; a single last trade only counts if it happened in the past 6 hours.</li>
     <li><b>GE tax</b>: 2% of each sale, rounded down. Old School caps it at 5m per item and charges nothing on sales under 50 gp; RS3 has no cap and charges nothing at 50 gp or less. Bonds are exempt in both.</li>
     <li><b>Profit/hr</b> uses typical action rates, capped by each ingredient's 4-hour buy limit and by how many of each item actually trade per hour.</li>
     <li><b>Speed</b> stamps use the last 24 hours of trading (RS3 estimates a day from the last hour, as no 24-hour feed exists): for alchs and flips, how long one buy limit takes to fill; for skilling, what share of the market the method needs.</li>
@@ -394,8 +394,9 @@ const tax=(p,id)=>id===S.bondId||p<=G.taxFree?0:Math.min(Math.floor(p*0.02),G.ta
 // side 'h' = instant-buy price (what sell offers get), 'l' = instant-sell price (what buy offers pay)
 function px(id,side){
   const a5=S.a5[id],a1=S.a1[id],p=S.latest[id];
-  if(a5&&a5[side]!=null&&a5[side+'v']>0)return Math.round(a5[side]);
-  if(a1&&a1[side]!=null&&a1[side+'v']>0)return Math.round(a1[side]);
+  // a short window only counts when enough trades happened in it, so one odd sale can't set the price
+  if(a5&&a5[side]!=null&&a5[side+'v']>=20)return Math.round(a5[side]);
+  if(a1&&a1[side]!=null&&a1[side+'v']>=3)return Math.round(a1[side]);
   const v=p&&p[side==='h'?'high':'low'],t=p&&p[side==='h'?'highTime':'lowTime'];
   return v!=null&&Date.now()/1000-t<21600?v:null;
 }
@@ -451,7 +452,7 @@ function flipRows(){
     const it=S.items[id],hi=px(id,'h'),lo=px(id,'l');if(!hi||!lo)continue;
     const p={high:hi,low:lo};
     if(S.budget&&p.low>S.budget)continue;
-    const t=tax(p.high,it.id),m=p.high-t-p.low;if(m<=0)continue;
+    const t=tax(p.high,it.id),m=p.high-t-p.low;if(m<=0||m>p.low)continue; // >100% return is almost always bad data
     const v=S.vol[id]??0;if(v<10)continue;
     let qty=Math.min(it.limit||v,v),budCap=false;
     if(S.budget&&qty*p.low>S.budget){qty=Math.floor(S.budget/p.low);budCap=true}
@@ -530,7 +531,7 @@ function render(){
     }
   }else{
     rows=flipRows().map(r=>(r.sp=speed(r.it,'both'),r)).filter(r=>filters(r.it.name,r.members)&&!($('slow').checked&&r.sp&&r.sp.lv<3)).slice(0,60);
-    sum.innerHTML=`<span>Buy at the low, sell at the high, after 2% tax</span><span>Speed: how long one buy limit takes to fill at the last 24h's pace</span><span>Potential = margin × min(buy limit, hourly volume)</span>`;
+    sum.innerHTML=`<span>Buy at the low, sell at the high, after 2% tax · returns over 100% are left out as bad data</span><span>Speed: how long one buy limit takes to fill at the last 24h's pace</span><span>Potential = margin × min(buy limit, hourly volume)</span>`;
     html+=`<div class="row head"><span>Item</span><span class="num c2">Buy / sell</span><span class="num c3">Margin</span><span class="num c4">Potential / 4h</span><span class="num c5">ROI</span></div>`;
     for(const r of rows){
       const key='f:'+r.it.id;
